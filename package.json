@@ -1,0 +1,12 @@
+{
+  "name": "agentic-engineering-lab",
+  "private": true,
+  "scripts": {
+    "setup": "bun install --frozen-lockfile && bun run hooks:install && cd taskflow && bun install --frozen-lockfile && bun run setup",
+    "hooks:install": "git config --local core.hooksPath .githooks"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0"
+  }
+}

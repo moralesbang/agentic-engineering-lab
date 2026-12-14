@@ -11,3 +11,31 @@ Features include projects, issues, user authentication, status transitions, filt
 
 Your own Codex-powered software engineering platform that can transform an approved engineering issue into an independently verified pull request.
 Features include task intake, agent execution, isolated workspaces, automated validation, review, execution logs and human approval.
+
+## First-time setup
+
+With Git, Bun 1.4 and Node.js 24 LTS installed, run this from the repository root.
+
+```sh
+bun run setup
+```
+
+Setup installs root and TaskFlow dependencies from their lockfiles, sets this
+clone's Git hooks directory to `.githooks` (replacing any previous hooks path),
+generates Prisma Client and applies pending migrations to `taskflow/taskflow.db`
+unless `TASKFLOW_DB` selects another file. Run `cd taskflow && bun run dev`
+to start the app. See [TaskFlow](taskflow/README.md) for browser test setup.
+
+## Commit messages
+
+The commit-msg hook checks messages with
+Commitlint, including generated merge and revert messages. Use a header like
+`feat(taskflow): add issue filters` or `docs: explain local setup`.
+For help drafting a message in Codex, ask `$conventional-commits` to review
+the staged changes.
+
+For a merge commit, supply a conventional message, for example
+`git merge --no-ff feature/filters -m "feat(taskflow): merge issue filters"`.
+If the hook rejects Git's generated message after a clean merge, check
+`git status` and finish the pending merge with
+`git commit -m "feat(taskflow): merge issue filters"`.

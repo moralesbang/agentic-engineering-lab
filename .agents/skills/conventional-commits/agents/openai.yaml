@@ -1,0 +1,4 @@
+interface:
+  display_name: "Conventional Commits"
+  short_description: "Draft and validate Git commit messages"
+  default_prompt: "Use $conventional-commits to draft a message for my staged changes."
