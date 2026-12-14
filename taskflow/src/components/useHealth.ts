@@ -19,7 +19,11 @@ async function probe(signal: AbortSignal): Promise<Check["state"]> {
   if (response.status === 200 && body?.status === "ok" && body.database === "connected") {
     return "healthy"
   }
-  if (response.status === 503 && body?.status === "unavailable" && body.database === "unavailable") {
+  if (
+    response.status === 503 &&
+    body?.status === "unavailable" &&
+    body.database === "unavailable"
+  ) {
     return "database"
   }
   return "invalid"

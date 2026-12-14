@@ -2,7 +2,6 @@
   "name": "taskflow",
   "private": true,
   "type": "module",
-  "packageManager": "bun@1.4.5",
   "scripts": {
     "setup": "prisma generate && prisma migrate deploy",
     "dev": "vite dev",
@@ -10,7 +9,13 @@
     "start": "HOST=127.0.0.1 NITRO_HOST=127.0.0.1 bun .output/server/index.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "lint": "oxlint --type-aware --deny-warnings",
+    "lint:fix": "bun run lint --fix",
+    "format": "oxfmt --write",
+    "format:check": "oxfmt --check",
+    "ci": "bun run build && bun run check && bun run test && bun run test:e2e",
+    "check": "bun run lint && bun run format:check && bun run typecheck"
   },
   "dependencies": {
     "@prisma/adapter-libsql": "^7.0.0",
@@ -25,15 +30,21 @@
   "devDependencies": {
     "@playwright/test": "^1.57.0",
     "@tailwindcss/vite": "^4.1.0",
+    "@tanstack/eslint-plugin-query": "^5.108.7",
+    "@tanstack/eslint-plugin-router": "^1.163.0",
     "@types/bun": "^1.3.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^6.0.0",
     "nitro": "^3.0.0-beta.0",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "prisma": "^7.0.0",
     "tailwindcss": "^4.1.0",
     "typescript": "^6.0.0",
     "vite": "^8.0.0",
     "vitest": "^4.0.0"
-  }
+  },
+  "packageManager": "bun@1.4.5"
 }

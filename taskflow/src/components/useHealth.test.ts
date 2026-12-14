@@ -1,7 +1,9 @@
 import { afterEach, expect, test, vi } from "vitest"
 import { runCheck } from "./useHealth"
 
-afterEach(() => { vi.unstubAllGlobals() })
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
 
 test.each([
   [200, { status: "ok", database: "connected" }, "healthy"],
@@ -14,6 +16,8 @@ test.each([
 })
 
 test("classifies failed requests as unreachable", async () => {
-  vi.stubGlobal("fetch", async () => { throw new TypeError("Connection refused") })
+  vi.stubGlobal("fetch", async () => {
+    throw new TypeError("Connection refused")
+  })
   expect((await runCheck(new AbortController().signal)).state).toBe("unreachable")
 })

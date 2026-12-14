@@ -8,18 +8,28 @@ function DatabaseStatus() {
   const connected = latest?.state === "healthy"
   return (
     <div className="flex items-center gap-2 text-xs font-medium text-slate-600">
-      <Link to="/health" aria-label="Application health"
-        className="flex items-center gap-1 rounded-md px-2 py-2 hover:bg-slate-100">
+      <Link
+        to="/health"
+        aria-label="Application health"
+        className="flex items-center gap-1 rounded-md px-2 py-2 hover:bg-slate-100"
+      >
         <span className="mr-1 hidden font-semibold sm:inline">Health</span>
-        <span role="status" className="flex items-center gap-2">
-          <span className={`size-2 rounded-full ${connected ? "bg-emerald-500" : latest ? "bg-amber-500" : "bg-slate-300"}`} />
+        <output className="flex items-center gap-2">
+          <span
+            className={`size-2 rounded-full ${connected ? "bg-emerald-500" : latest ? "bg-amber-500" : "bg-slate-300"}`}
+          />
           {connected ? "Connected" : latest ? "Unavailable" : "Checking…"}
-        </span>
+        </output>
         <ChevronRight size={14} />
       </Link>
-      <button type="button" aria-label="Check database" title="Check database"
-        disabled={isFetching} onClick={() => void refetch()}
-        className="cursor-pointer rounded-md p-2 hover:bg-slate-100 disabled:cursor-wait">
+      <button
+        type="button"
+        aria-label="Check database"
+        title="Check database"
+        disabled={isFetching}
+        onClick={() => void refetch()}
+        className="cursor-pointer rounded-md p-2 hover:bg-slate-100 disabled:cursor-wait"
+      >
         <RefreshCw size={14} className={isFetching ? "motion-safe:animate-spin" : ""} />
       </button>
     </div>
@@ -50,9 +60,13 @@ function EmptyProjects() {
 export function Workspace() {
   return (
     <>
-      <Header><DatabaseStatus /></Header>
+      <Header>
+        <DatabaseStatus />
+      </Header>
       <main className="mx-auto max-w-5xl px-5 py-12 sm:px-10 sm:py-16">
-        <p className="flex items-center gap-2 text-sm text-slate-500"><HardDrive size={16} /> Local workspace</p>
+        <p className="flex items-center gap-2 text-sm text-slate-500">
+          <HardDrive size={16} /> Local workspace
+        </p>
         <h1 className="mt-2 mb-6 text-3xl font-semibold tracking-tight">Projects</h1>
         <EmptyProjects />
       </main>

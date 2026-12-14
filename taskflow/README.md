@@ -31,14 +31,29 @@ The modular monolith runs the React UI and HTTP routes in one TanStack Start app
 
 ## Verify
 
+For CI, run `bun install --frozen-lockfile`, `bunx playwright install --with-deps chromium --only-shell` and `bun run ci`. The build generates Prisma Client and the route tree before linting and type checking.
+
 After setup, run
 
 ```sh
 bun run test
 bun run build
-bun run typecheck
+bun run check
 bunx playwright install chromium
 bun run test:e2e
 ```
 
-Build before the first type check to generate the route tree. Playwright starts its own server at 127.0.0.1 on port 4173 and uses a separate `smoke.db`. Run `bun run start` to serve the production build locally.
+Build before the first `bun run check` to generate the route tree. Playwright starts its own server at 127.0.0.1 on port 4173 and uses a separate `smoke.db`. Run `bun run start` to serve the production build locally.
+
+## Linting and formatting
+
+Run `bun run check` from this directory to run type-aware Oxlint, Oxfmt and TypeScript. Warnings fail the check. These commands also work individually.
+
+| Check                  | Apply fixes        |
+| ---------------------- | ------------------ |
+| `bun run lint`         | `bun run lint:fix` |
+| `bun run format:check` | `bun run format`   |
+
+Oxlint checks React hooks, accessibility, promises, tests and TanStack Query and Router usage. Oxfmt sorts Tailwind classes using `src/styles.css`. Both tools respect the generated paths in `.gitignore`.
+
+For live diagnostics and format on save, open this directory in your editor and enable the Oxc extension as the default formatter.

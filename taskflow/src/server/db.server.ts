@@ -5,9 +5,9 @@ import { databaseUrl } from "./database-url"
 const cache = globalThis as typeof globalThis & { taskflowDb?: PrismaClient }
 
 function database() {
-  return cache.taskflowDb ??= new PrismaClient({
+  return (cache.taskflowDb ??= new PrismaClient({
     adapter: new PrismaLibSql({ url: databaseUrl() }),
-  })
+  }))
 }
 
 export async function checkDatabase() {

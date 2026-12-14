@@ -19,7 +19,9 @@ function Root() {
   const [client] = useState(() => new QueryClient())
   return (
     <html lang="en">
-      <head><HeadContent /></head>
+      <head>
+        <HeadContent />
+      </head>
       <body>
         <QueryClientProvider client={client}>
           <Outlet />

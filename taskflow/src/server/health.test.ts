@@ -9,7 +9,9 @@ test("reports a healthy database", async () => {
 })
 
 test("returns 503 without leaking database details", async () => {
-  const response = await healthResponse(async () => { throw new Error("private database path") })
+  const response = await healthResponse(async () => {
+    throw new Error("private database path")
+  })
   expect(response.status).toBe(503)
   expect(await response.json()).toEqual({ status: "unavailable", database: "unavailable" })
 })

@@ -19,10 +19,12 @@ test("navigates to health, detects a database error and recovers on refresh", as
   await page.getByRole("link", { name: "Application health" }).click()
   await expect(page).toHaveURL(/\/health$/)
   await expect(page.getByRole("status")).toContainText("All systems operational")
-  await page.route("**/api/health", route => route.fulfill({
-    status: 503,
-    json: { status: "unavailable", database: "unavailable" },
-  }))
+  await page.route("**/api/health", (route) =>
+    route.fulfill({
+      status: 503,
+      json: { status: "unavailable", database: "unavailable" },
+    }),
+  )
   await page.getByRole("button", { name: "Check now" }).click()
   await expect(page.getByRole("status")).toContainText("Database unavailable")
   await expect(page.getByText("Responding", { exact: true })).toBeVisible()
