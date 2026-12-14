@@ -1,9 +1,9 @@
 import { HardDrive } from "lucide-react"
-import { Header } from "./Header"
-import { Projects } from "./Projects"
-import { DatabaseStatus } from "./DatabaseStatus"
+import { Header } from "../shared/components/Header"
+import { Projects } from "../features/projects/components/Projects"
+import { DatabaseStatus } from "../features/health/components/DatabaseStatus"
 
-export function Workspace() {
+export function WorkspacePage() {
   return (
     <>
       <Header>

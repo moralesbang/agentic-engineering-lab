@@ -1,4 +1,4 @@
-import type { Health } from "../shared/health"
+import type { Health } from "../../contracts/health.contract"
 
 export async function healthResponse(checkDatabase: () => Promise<void>): Promise<Response> {
   const headers = { "Cache-Control": "no-store" }

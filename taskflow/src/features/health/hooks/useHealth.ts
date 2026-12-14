@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query"
-import { historyLimit, intervalSeconds } from "./health.constants"
-import { runCheck } from "./health.api"
-import { queryKeys } from "./queryKeys"
-import type { Check } from "./health.types"
+import { historyLimit, intervalSeconds } from "../health.constants"
+import { runCheck } from "../health.api"
+import { queryKeys } from "../../../queryKeys"
+import type { Check } from "../health.types"
 
 export function useHealth() {
   const query = useQuery<Check[]>({

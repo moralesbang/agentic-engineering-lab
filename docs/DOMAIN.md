@@ -14,6 +14,9 @@ or user identity. **Project** is the only model in the
 | `nameKey` | Internal unique key for new projects, derived by trimming, NFC normalization and lowercasing |
 | `createdAt` | Required timestamp defaulting to creation time |
 
+The [project contract](../taskflow/src/contracts/projects.contract.ts) exposes
+`createdAt` as an ISO string and omits `nameKey`.
+
 Migration 0002 preserves older rows, including any pre-existing duplicates.
 Those rows have a null key. Creation compares their names using the same rule
 before inserting. A unique index handles concurrent inserts of new names.
@@ -24,8 +27,8 @@ read. It says nothing about write access or whether any projects exist.
 ## Health checks
 
 Each check represents one browser request to `GET /api/health`. The
-[response type](../taskflow/src/shared/health.ts) describes the fields.
-The [browser probe](../taskflow/src/hooks/data/health.api.ts) interprets them together.
+[response type](../taskflow/src/contracts/health.contract.ts) describes the fields.
+The [browser probe](../taskflow/src/features/health/health.api.ts) interprets them together.
 
 | HTTP result | JSON `status` | JSON `database` | Browser state | Meaning |
 | --- | --- | --- | --- | --- |

@@ -12,7 +12,8 @@ and data ownership before introducing shared access.
 
 From `taskflow/`, the default database is `./taskflow.db`. The optional
 `TASKFLOW_DB` environment variable selects a local file path. Relative paths
-resolve from the process working directory. Use the same path for migrations
+resolve from the process working directory. The CLI and server share
+[databaseUrl](../taskflow/src/server/db/database-url.ts). Use the same path for migrations
 and runtime. An absolute path avoids ambiguity across working directories.
 
 - Setup applies migrations to the selected file. Use a disposable database
@@ -30,5 +31,5 @@ and runtime. An absolute path avoids ambiguity across working directories.
 The health endpoint returns `Cache-Control: no-store` on success and failure.
 Database exceptions map to a generic 503. Keep file paths, stack traces,
 query details and project data out of the response. The
-[server tests](../taskflow/src/server/health.test.ts) exercise the error path
+[server tests](../taskflow/src/server/health/health.handlers.test.ts) exercise the error path
 with a private path in the exception.

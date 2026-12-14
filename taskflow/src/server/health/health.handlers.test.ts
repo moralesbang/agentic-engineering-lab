@@ -1,5 +1,5 @@
 import { expect, test } from "vitest"
-import { healthResponse } from "./health"
+import { healthResponse } from "./health.handlers"
 
 test("reports a healthy database", async () => {
   const response = await healthResponse(async () => {})

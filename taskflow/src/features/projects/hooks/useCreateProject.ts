@@ -1,12 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import type { Project } from "../../shared/projects"
-import { createProject } from "./project.api"
-import type { UseCreateProjectOptions } from "./project.types"
-import { queryKeys } from "./queryKeys"
+import type { Project } from "../../../contracts/projects.contract"
+import { createProject, DuplicateNameError } from "../projects.api"
+import type { UseCreateProjectOptions } from "../projects.types"
+import { queryKeys } from "../../../queryKeys"
 
 export function useCreateProject({ onCreate }: UseCreateProjectOptions) {
   const client = useQueryClient()
-  return useMutation({
+  const mutation = useMutation({
     mutationFn: createProject,
     onSuccess: async (project) => {
       onCreate()
@@ -18,4 +18,12 @@ export function useCreateProject({ onCreate }: UseCreateProjectOptions) {
       await client.invalidateQueries({ queryKey })
     },
   })
+
+  return {
+    mutate: mutation.mutate,
+    reset: mutation.reset,
+    isPending: mutation.isPending,
+    isError: mutation.isError,
+    isDuplicateName: mutation.error instanceof DuplicateNameError,
+  }
 }

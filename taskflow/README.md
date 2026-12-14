@@ -29,7 +29,9 @@ A database failure can still leave the API responding. If the API cannot be reac
 The modular monolith runs the React UI and HTTP routes in one TanStack Start app. Bun manages dependencies and runs the production server. Vite builds the app with Tailwind CSS and Nitro.
 
 - `src/routes` contains the page and HTTP entry points. TanStack Router generates the route tree on dev or build.
-- `src/components` contains the workspace shell. TanStack Query refreshes its status every 30 seconds and on manual request.
+- [Pages](src/pages/) compose [features](src/features/) and [shared UI](src/shared/components/). Each feature owns its components, hooks and HTTP client.
+- [Contracts](src/contracts/) describe public JSON. Feature hooks use the [query key factory](src/queryKeys.ts) to share cached data across pages.
+- API routes inject repository functions into feature handlers. The [architecture guide](../docs/ARCHITECTURE.md) traces project creation and health checks.
 - `src/server` owns database access through Prisma and the libSQL adapter for local SQLite. The initial migration creates an empty Project table.
 - `GET /api/health` checks that the Project table can be read. It returns HTTP 200 on success or 503 if unavailable.
 

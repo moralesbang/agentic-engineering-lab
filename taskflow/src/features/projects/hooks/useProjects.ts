@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
-import { loadProjects } from "./project.api"
-import { queryKeys } from "./queryKeys"
+import { loadProjects } from "../projects.api"
+import { queryKeys } from "../../../queryKeys"
 
 export function useProjects() {
   return useQuery({

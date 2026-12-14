@@ -1,4 +1,4 @@
-import type { Health } from "../../shared/health"
+import type { Health } from "../../contracts/health.contract"
 import type { Check } from "./health.types"
 
 async function probe(signal: AbortSignal): Promise<Check["state"]> {

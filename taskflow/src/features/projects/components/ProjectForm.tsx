@@ -1,7 +1,6 @@
 import { Plus } from "lucide-react"
 import { useState, type SubmitEvent } from "react"
-import { DuplicateNameError } from "../hooks/data/project.api"
-import { useCreateProject } from "../hooks/data/useCreateProject"
+import { useCreateProject } from "../hooks/useCreateProject"
 
 export function ProjectForm() {
   const [name, setName] = useState("")
@@ -13,7 +12,7 @@ export function ProjectForm() {
       setDescription("")
     },
   })
-  const duplicate = creation.error instanceof DuplicateNameError
+  const duplicate = creation.isDuplicateName
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
