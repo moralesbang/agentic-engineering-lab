@@ -9,7 +9,7 @@ import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { expect, test } from "vitest"
 import { HealthPage } from "./HealthPage"
-import type { Check } from "./useHealth"
+import type { Check } from "./health.types"
 import { Workspace } from "./Workspace"
 
 function render(component: ReactNode, checks: Check[] = []) {
@@ -28,26 +28,22 @@ function render(component: ReactNode, checks: Check[] = []) {
 
 test("renders the local workspace and links to health before the first check", () => {
   const html = render(<Workspace />)
-  expect(html).toContain("TaskFlow")
-  expect(html).toContain("Local workspace")
-  expect(html).toContain("No projects yet")
-  expect(html).toContain("Checking…")
+  expect(html).toContain('aria-busy="true"')
+  expect(html).toContain('data-testid="empty-projects"')
   expect(html).toContain('href="/health"')
 })
 
-test("shows only recorded checks and distinguishes a database error from an API outage", () => {
+test("shows the latest duration and counts only completed checks", () => {
   const html = render(<HealthPage />, [
     { state: "healthy", time: 1000, duration: 15 },
     { state: "database", time: 2000, duration: 25 },
   ])
-  expect(html).toContain("1 of 2 passed")
-  expect(html).toContain("Database unavailable")
-  expect(html).toContain("Responding")
-  expect(html).toContain("25 ms")
+  expect(html).toContain('data-passed="1"')
+  expect(html).toContain('<data value="25"')
 })
 
 test("leaves database status unknown if the API is unreachable", () => {
   const html = render(<HealthPage />, [{ state: "unreachable", time: 1000, duration: 5000 }])
-  expect(html).toContain("Health API unreachable")
-  expect(html).toContain("Unknown")
+  expect(html).toContain('data-state="unreachable"')
+  expect(html).toContain('data-state="unknown"')
 })

@@ -6,7 +6,7 @@ export default defineConfig({
   testDir: "./e2e",
   use: { baseURL },
   webServer: {
-    command: "bun run setup && bun run dev --port 4173 --strictPort",
+    command: "bun run setup && bun run dev --port 4173 --strictPort --bypass-lock",
     url: baseURL,
     env: { TASKFLOW_DB: "./smoke.db" },
     reuseExistingServer: false,

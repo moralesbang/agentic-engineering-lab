@@ -19,7 +19,7 @@ read. It says nothing about write access or whether any projects exist.
 
 Each check represents one browser request to `GET /api/health`. The
 [response type](../taskflow/src/shared/health.ts) describes the fields.
-The [browser probe](../taskflow/src/components/useHealth.ts) interprets them together.
+The [browser probe](../taskflow/src/components/health.api.ts) interprets them together.
 
 | HTTP result | JSON `status` | JSON `database` | Browser state | Meaning |
 | --- | --- | --- | --- | --- |
@@ -28,7 +28,8 @@ The [browser probe](../taskflow/src/components/useHealth.ts) interprets them tog
 | Unexpected status or body | — | — | `invalid` | Response did not match the contract. Database state unknown. |
 | Fetch failure or timeout | — | — | `unreachable` | No usable response. Database state unknown. |
 
-Before the first result, the workspace shows **Checking…**. It summarizes
+Before the first result, the workspace and health page show skeletons.
+Refresh keeps the previous result visible. The workspace summarizes
 `healthy` as **Connected** and all failures as **Unavailable**.
 
 Checks run every 30 seconds while the tab is active and on manual refresh.

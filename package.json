@@ -2,6 +2,7 @@
   "name": "agentic-engineering-lab",
   "private": true,
   "scripts": {
+    "ci": "cd taskflow && bun run ci",
     "setup": "bun install --frozen-lockfile && bun run hooks:install && cd taskflow && bun install --frozen-lockfile && bun run setup",
     "hooks:install": "git config --local core.hooksPath .githooks"
   },

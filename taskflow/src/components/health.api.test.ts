@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest"
-import { runCheck } from "./useHealth"
+import { runCheck } from "./health.api"
 
 afterEach(() => {
   vi.unstubAllGlobals()

@@ -1,7 +1,11 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "vitest"],
-  "jsPlugins": ["@tanstack/eslint-plugin-query", "@tanstack/eslint-plugin-router"],
+  "jsPlugins": [
+    "@tanstack/eslint-plugin-query",
+    "@tanstack/eslint-plugin-router",
+    "./component-lint.mjs"
+  ],
   "categories": {
     "correctness": "error"
   },
@@ -34,6 +38,16 @@
             ]
           }
         ]
+      }
+    },
+    {
+      "files": ["src/components/**/*.tsx"],
+      "excludeFiles": ["**/*.test.tsx"],
+      "rules": {
+        "react/no-multi-comp": "error",
+        "react/no-unstable-nested-components": "error",
+        "taskflow/component-module": "error",
+        "taskflow/no-spinner": "error"
       }
     }
   ]

@@ -25,12 +25,15 @@ pages and HTTP handlers. SQLite stores data in a local file. See
 3. [checkDatabase](../taskflow/src/server/db.server.ts) reuses a Prisma client
    with the libSQL adapter. It requests only the first project ID. A successful
    read verifies the table exists even when there are no rows.
-4. The browser checks the HTTP status and JSON fields together, then appends a
+4. The [browser probe](../taskflow/src/components/health.api.ts) checks the HTTP status and JSON fields together, then appends a
    timed result to the cache. See [health states](DOMAIN.md) for the mapping.
 
 ## Build and runtime
 
 [Vite](../taskflow/vite.config.ts) integrates TanStack Start, React, Tailwind CSS
-and Nitro. Nitro targets Bun. The production entry point is
+and Nitro. TanStack Start handles development requests directly. For production,
+Nitro targets Bun and uses the [renderer](../taskflow/nitro-renderer.mjs) to
+load the TanStack SSR build directly. Verify this generated path after upgrading
+Vite or Nitro. The production entry point is
 `taskflow/.output/server/index.mjs`. Both the [Prisma CLI](../taskflow/prisma.config.ts)
 and server use [databaseUrl](../taskflow/src/server/database-url.ts) to locate SQLite.

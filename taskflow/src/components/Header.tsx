@@ -1,8 +1,8 @@
-import type { ReactNode } from "react"
+import type { PropsWithChildren } from "react"
 import { Link } from "@tanstack/react-router"
 import { Layers } from "lucide-react"
 
-export function Header({ children }: { children: ReactNode }) {
+export function Header({ children }: PropsWithChildren) {
   return (
     <header className="border-b border-slate-200 bg-white">
       <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5 sm:px-10">

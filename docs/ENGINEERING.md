@@ -19,9 +19,37 @@ Run the remaining commands from `taskflow/`. Start development with
   It does not author new migrations.
 - Leave `src/generated/`, the generated route tree and build outputs out of commits.
 - Keep Vitest tests beside the code they exercise. Cover browser journeys in
-  [e2e](../taskflow/e2e/). Use accessible names and roles for UI assertions.
+  [e2e](../taskflow/e2e/). Follow the component checks below.
+
+## Component checks
+
+[Oxlint](../taskflow/.oxlintrc.json) runs the React rules for multiple and nested
+components plus [local rules](../taskflow/component-lint.mjs) on component TSX
+files, excluding tests. Keep one PascalCase component per file. Move helpers
+to `*.utils.ts`, requests to `*.api.ts`, constants to `*.constants.ts` and type
+definitions to `*.types.ts` or a shared wire type module. The local rules catch
+module-level constants, lowercase helper functions, helper classes, type
+declarations, inline object types and literal Tailwind `animate-spin` classes.
+They cannot determine the purpose of every function, animation or string.
+
+Review these behaviors when changing a view.
+
+- Delay the request in a browser test. Check that the busy region shows a
+  [skeleton](../taskflow/src/components/Skeleton.tsx), then resolves to content,
+  an empty state or an error. Keep cached content during refresh. Disable
+  pending actions without changing their labels.
+- Imagine the screen translated into another language. Find controls by role
+  within a stable region, field ID or test ID. Check accessible names with
+  `toHaveAccessibleName(/\S/)` and assert navigation, state and persisted
+  values. Avoid assertions on incidental copy, CSS classes and DOM order.
+  A submitted project name and the specified sort order are behavior to test.
 
 ## Verify a change
+
+Run `bun run ci` from the repository root or from `taskflow/`. The
+[TaskFlow CI workflow](../.github/workflows/taskflow.yml) runs the same command
+on pushes to `main` and pull requests targeting it. It installs the locked app
+dependencies and Chromium on a fresh Linux runner.
 
 | Command | Coverage |
 | --- | --- |
@@ -33,7 +61,9 @@ Run the remaining commands from `taskflow/`. Start development with
 Build before the first check on a fresh checkout. Install Chromium once with
 `bunx playwright install chromium`. Run `bun run ci` for the full sequence
 of build, check, unit tests and browser tests. [Playwright](../taskflow/playwright.config.ts)
-needs port 4173 free and runs setup against `smoke.db`.
+needs port 4173 free and runs setup against `smoke.db`. The test server bypasses
+Vite’s development command lock so the local workspace can stay open on port
+3000.
 
 The [root README](../README.md) explains the Conventional Commits hook.
 The [app scripts](../taskflow/package.json) define the exact checks.
