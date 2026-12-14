@@ -32,7 +32,28 @@ module-level constants, lowercase helper functions, helper classes, type
 declarations, inline object types and literal Tailwind `animate-spin` classes.
 They cannot determine the purpose of every function, animation or string.
 
-Review these behaviors when changing a view.
+### Organize a view
+
+- Keep multi-step handlers like [`handleSubmit`](../taskflow/src/components/ProjectForm.tsx)
+  in the component. The form owns validation and field resets.
+- Put data hooks in [`src/hooks/data/`](../taskflow/src/hooks/data/) alongside
+  their HTTP clients and query keys. Put other custom hooks directly in
+  [`src/hooks/`](../taskflow/src/hooks/). Keep component props and display
+  constants in `src/components/` so data hooks do not depend on views.
+- Put TanStack Query calls, retry policy and cache updates in feature hooks.
+  [`useProjects()`](../taskflow/src/hooks/data/useProjects.ts) needs no arguments.
+  [`useCreateProject(onCreated)`](../taskflow/src/hooks/data/useCreateProject.ts)
+  takes only the form's success callback. Pass the project input to `mutate`.
+  Avoid exposing the entire TanStack options object to callers.
+- Define keys in the [query key factory](../taskflow/src/hooks/data/queryKeys.ts).
+  Use the same factory function for reads, cancellation, updates, invalidation
+  and test fixtures. Include any filters or IDs that change the result in the key.
+- Keep feature-specific helpers beside the view. Put general helpers in
+  `src/shared/`. Reuse [date and time formatters](../taskflow/src/shared/date.utils.ts)
+  for local display and [`range(count)`](../taskflow/src/shared/range.utils.ts)
+  for fixed slots such as skeleton rows. Use record IDs as keys for live data.
+
+### Review behavior
 
 - Delay the request in a browser test. Check that the busy region shows a
   [skeleton](../taskflow/src/components/Skeleton.tsx), then resolves to content,

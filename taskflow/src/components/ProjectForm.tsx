@@ -1,43 +1,35 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Plus } from "lucide-react"
-import { useState } from "react"
-import type { Project } from "../shared/projects"
-import { projectsKey } from "./project.constants"
-import { createProject, DuplicateNameError } from "./project.api"
+import { useState, type SubmitEvent } from "react"
+import { DuplicateNameError } from "../hooks/data/project.api"
+import { useCreateProject } from "../hooks/data/useCreateProject"
 
 export function ProjectForm() {
-  const client = useQueryClient()
   const [name, setName] = useState("")
   const [description, setDescription] = useState("")
   const [invalid, setInvalid] = useState(false)
-  const creation = useMutation({
-    mutationFn: createProject,
-    onSuccess: async (project) => {
-      setName("")
-      setDescription("")
-      await client.cancelQueries({ queryKey: projectsKey })
-      client.setQueryData<Project[]>(projectsKey, (previous) =>
-        previous ? [project, ...previous.filter((p) => p.id !== project.id)] : undefined,
-      )
-      await client.invalidateQueries({ queryKey: projectsKey })
-    },
+  const creation = useCreateProject(() => {
+    setName("")
+    setDescription("")
   })
-
   const duplicate = creation.error instanceof DuplicateNameError
+
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (creation.isPending) return
+    const trimmedName = name.trim()
+    if (!trimmedName) {
+      setInvalid(true)
+      return
+    }
+    creation.mutate({ name: trimmedName, description })
+  }
+
   return (
     <form
       className="mb-6 grid gap-3 rounded-2xl border border-slate-200 bg-white p-5"
       data-testid="project-form"
       aria-busy={creation.isPending}
-      onSubmit={(event) => {
-        event.preventDefault()
-        if (creation.isPending) return
-        if (!name.trim()) {
-          setInvalid(true)
-          return
-        }
-        creation.mutate({ name: name.trim(), description })
-      }}
+      onSubmit={handleSubmit}
     >
       <label htmlFor="project-name" className="text-sm font-medium">
         Project name

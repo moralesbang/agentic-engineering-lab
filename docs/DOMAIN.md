@@ -25,7 +25,7 @@ read. It says nothing about write access or whether any projects exist.
 
 Each check represents one browser request to `GET /api/health`. The
 [response type](../taskflow/src/shared/health.ts) describes the fields.
-The [browser probe](../taskflow/src/components/health.api.ts) interprets them together.
+The [browser probe](../taskflow/src/hooks/data/health.api.ts) interprets them together.
 
 | HTTP result | JSON `status` | JSON `database` | Browser state | Meaning |
 | --- | --- | --- | --- | --- |

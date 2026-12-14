@@ -1,4 +1,4 @@
-import type { Project, ProjectInput } from "../shared/projects"
+import type { Project, ProjectInput } from "../../shared/projects"
 
 export async function loadProjects(signal: AbortSignal): Promise<Project[]> {
   const response = await fetch("/api/projects", { signal })

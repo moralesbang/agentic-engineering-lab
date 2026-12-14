@@ -1,18 +1,13 @@
 import { ClientOnly } from "@tanstack/react-router"
-import { useQuery } from "@tanstack/react-query"
 import { Folder } from "lucide-react"
+import { useProjects } from "../hooks/data/useProjects"
+import { formatDate } from "../shared/date.utils"
 import { EmptyProjects } from "./EmptyProjects"
 import { ProjectForm } from "./ProjectForm"
 import { ProjectsSkeleton } from "./ProjectsSkeleton"
-import { projectsKey } from "./project.constants"
-import { loadProjects } from "./project.api"
 
 export function Projects() {
-  const { data, isError, refetch } = useQuery({
-    queryKey: projectsKey,
-    queryFn: ({ signal }) => loadProjects(signal),
-    retry: false,
-  })
+  const { data, isError, refetch } = useProjects()
   return (
     <>
       <ClientOnly>
@@ -46,10 +41,7 @@ export function Projects() {
                   </p>
                 )}
                 <p className="text-xs text-slate-500">
-                  Created{" "}
-                  <time dateTime={project.createdAt}>
-                    {new Date(project.createdAt).toLocaleDateString()}
-                  </time>
+                  Created <time dateTime={project.createdAt}>{formatDate(project.createdAt)}</time>
                 </p>
               </div>
             </li>

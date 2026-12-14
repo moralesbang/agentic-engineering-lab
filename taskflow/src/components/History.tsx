@@ -1,5 +1,7 @@
-import { historyLimit, summaries } from "./health.constants"
-import { formatTime } from "./health.utils"
+import { historyLimit } from "../hooks/data/health.constants"
+import { formatTime } from "../shared/date.utils"
+import { range } from "../shared/range.utils"
+import { summaries } from "./health.constants"
 import type { HistoryProps } from "./health.types"
 
 export function History({ checks }: HistoryProps) {
@@ -17,7 +19,7 @@ export function History({ checks }: HistoryProps) {
         aria-label="Check history, oldest to newest"
         className="mt-5 flex gap-1 sm:gap-1.5"
       >
-        {Array.from({ length: historyLimit }, (_, i) => {
+        {range(historyLimit).map((i) => {
           const check = checks[i - (historyLimit - checks.length)]
           if (!check)
             return <li aria-hidden="true" key={i} className="h-10 flex-1 rounded-sm bg-slate-100" />

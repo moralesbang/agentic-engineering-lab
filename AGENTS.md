@@ -20,7 +20,15 @@ in a new numbered file under `docs/adr/` and link the two records.
 
 - Put one React component in each `src/components/*.tsx` file. Keep helpers,
   constants and types (including props) in separate `.ts` modules. Keep render
-  state, derived values and event handlers local to their component.
+  state, derived values and event handlers local to their component. Give
+  multi-step handlers names such as `handleSubmit`.
+- Keep custom hooks out of `src/components/`. Put data fetching, mutation and
+  cache hooks in `src/hooks/data/` and all other hooks directly in `src/hooks/`.
+- Wrap TanStack queries and mutations in feature hooks with only the inputs
+  callers need. Keep cache operations in hooks and use the
+  [query key factory](taskflow/src/hooks/data/queryKeys.ts) in hooks and tests.
+- Check [shared utilities](taskflow/src/shared/) before adding helpers for
+  common tasks such as date formatting or generating placeholder indices.
 - Show skeletons shaped like the pending content. Mark the region busy and
   hide decorative placeholders from assistive technology. Keep existing content
   visible during refresh. Avoid loading messages and spinners.

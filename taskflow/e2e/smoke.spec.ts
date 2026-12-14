@@ -95,3 +95,30 @@ test("keeps the draft when saving fails and lets the user retry loading", async 
   await page.getByTestId("projects-load-error").getByRole("button").click()
   await expect(page.getByTestId("empty-projects")).toBeVisible()
 })
+
+test("keeps the saved project visible when the list refresh fails", async ({ page }) => {
+  const project = {
+    id: "saved",
+    name: "Atlas",
+    description: null,
+    createdAt: "2026-01-02T12:00:00Z",
+  }
+  let saved = false
+  await page.route("**/api/projects", (route) => {
+    if (route.request().method() === "POST") {
+      saved = true
+      return route.fulfill({ status: 201, json: project })
+    }
+    return saved ? route.fulfill({ status: 503, json: {} }) : route.fulfill({ json: [] })
+  })
+  await page.goto("/")
+  await expect(page.getByTestId("empty-projects")).toBeVisible()
+  await page.locator("#project-name").fill(project.name)
+  await page.getByTestId("project-form").getByRole("button").click()
+
+  await expect(page.getByTestId("projects-load-error")).toBeVisible()
+  const item = page.getByRole("listitem")
+  await expect(item).toContainText(project.name)
+  await expect(item.locator("time")).toHaveAttribute("datetime", project.createdAt)
+  await expect(page.locator("#project-name")).toHaveValue("")
+})
