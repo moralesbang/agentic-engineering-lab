@@ -1,4 +1,4 @@
-## Week 01
+## Week 01 – Basis
 
 ## How the agent loop works?
 
