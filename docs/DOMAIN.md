@@ -9,8 +9,14 @@ or user identity. **Project** is the only model in the
 | Field | Meaning |
 | --- | --- |
 | `id` | String primary key with a generated CUID default |
-| `name` | Required string. The schema allows duplicate names. |
+| `name` | Required, trimmed, nonblank display name with original casing |
+| `description` | Optional text, trimmed and stored as null when blank |
+| `nameKey` | Internal unique key for new projects, derived by trimming, NFC normalization and lowercasing |
 | `createdAt` | Required timestamp defaulting to creation time |
+
+Migration 0002 preserves older rows, including any pre-existing duplicates.
+Those rows have a null key. Creation compares their names using the same rule
+before inserting. A unique index handles concurrent inserts of new names.
 
 An empty project table is healthy. A successful check proves the table can be
 read. It says nothing about write access or whether any projects exist.
@@ -19,7 +25,7 @@ read. It says nothing about write access or whether any projects exist.
 
 Each check represents one browser request to `GET /api/health`. The
 [response type](../taskflow/src/shared/health.ts) describes the fields.
-The [browser probe](../taskflow/src/components/health.api.ts) interprets them together.
+The [browser probe](../taskflow/src/hooks/data/health.api.ts) interprets them together.
 
 | HTTP result | JSON `status` | JSON `database` | Browser state | Meaning |
 | --- | --- | --- | --- | --- |

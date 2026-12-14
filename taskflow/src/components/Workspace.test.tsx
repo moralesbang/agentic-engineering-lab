@@ -8,8 +8,9 @@ import {
 import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { expect, test } from "vitest"
+import { queryKeys } from "../hooks/data/queryKeys"
+import type { Check } from "../hooks/data/health.types"
 import { HealthPage } from "./HealthPage"
-import type { Check } from "./health.types"
 import { Workspace } from "./Workspace"
 
 function render(component: ReactNode, checks: Check[] = []) {
@@ -18,7 +19,7 @@ function render(component: ReactNode, checks: Check[] = []) {
     history: createMemoryHistory({ initialEntries: ["/"] }),
   })
   const client = new QueryClient()
-  if (checks.length) client.setQueryData(["health"], checks)
+  if (checks.length) client.setQueryData(queryKeys.health.history(), checks)
   return renderToStaticMarkup(
     <RouterContextProvider router={router}>
       <QueryClientProvider client={client}>{component}</QueryClientProvider>
@@ -28,8 +29,9 @@ function render(component: ReactNode, checks: Check[] = []) {
 
 test("renders the local workspace and links to health before the first check", () => {
   const html = render(<Workspace />)
+  expect(html).toContain('data-testid="projects-skeleton"')
   expect(html).toContain('aria-busy="true"')
-  expect(html).toContain('data-testid="empty-projects"')
+  expect(html).not.toContain('data-testid="empty-projects"')
   expect(html).toContain('href="/health"')
 })
 

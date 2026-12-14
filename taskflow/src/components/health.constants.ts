@@ -1,6 +1,3 @@
-export const historyLimit = 30
-export const intervalSeconds = 30
-
 export const summaries = {
   healthy: "All systems operational",
   database: "Database unavailable",

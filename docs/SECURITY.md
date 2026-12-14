@@ -3,7 +3,7 @@
 ## Local access
 
 TaskFlow has no sign-in or authorization checks. Anyone who can reach the
-server can use its routes. Keep the [development server](../taskflow/vite.config.ts)
+server can read and create projects. Keep the [development server](../taskflow/vite.config.ts)
 and [production start command](../taskflow/package.json) bound to `127.0.0.1`.
 Avoid public tunnels and port forwarding. Revisit authentication, authorization
 and data ownership before introducing shared access.
@@ -21,7 +21,9 @@ and runtime. An absolute path avoids ambiguity across working directories.
   of version control and public assets. Review [ignore rules](../taskflow/.gitignore)
   and Vite's file deny list if changing file names or extensions.
 - Keep Prisma and filesystem access in server code. The browser needs only
-  the response fields defined by the [health contract](DOMAIN.md).
+  the public [project and health fields](DOMAIN.md). Keep name keys internal.
+- Project writes require JSON. Both project endpoints disable HTTP caching and
+  return generic database errors without paths, queries or stack traces.
 
 ## Failure handling
 

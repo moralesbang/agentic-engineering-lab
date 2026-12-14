@@ -1,6 +1,6 @@
 import { HardDrive } from "lucide-react"
 import { Header } from "./Header"
-import { EmptyProjects } from "./EmptyProjects"
+import { Projects } from "./Projects"
 import { DatabaseStatus } from "./DatabaseStatus"
 
 export function Workspace() {
@@ -14,7 +14,7 @@ export function Workspace() {
           <HardDrive size={16} /> Local workspace
         </p>
         <h1 className="mt-2 mb-6 text-3xl font-semibold tracking-tight">Projects</h1>
-        <EmptyProjects />
+        <Projects />
       </main>
     </>
   )

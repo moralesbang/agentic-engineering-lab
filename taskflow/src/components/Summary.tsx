@@ -1,6 +1,6 @@
 import { Activity, CircleAlert } from "lucide-react"
+import { formatTime } from "../shared/date.utils"
 import { summaries } from "./health.constants"
-import { formatTime } from "./health.utils"
 import type { LatestCheckProps } from "./health.types"
 
 export function Summary({ latest }: LatestCheckProps) {

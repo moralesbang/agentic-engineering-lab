@@ -25,7 +25,7 @@
   },
   "overrides": [
     {
-      "files": ["src/components/**/*", "src/shared/**/*"],
+      "files": ["src/components/**/*", "src/hooks/**/*", "src/shared/**/*"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -33,7 +33,7 @@
             "patterns": [
               {
                 "group": ["**/server/**", "**/*.server", "**/generated/**", "@prisma/*"],
-                "message": "Keep database and server code out of components and shared modules."
+                "message": "Keep database and server code out of components, hooks and shared modules."
               }
             ]
           }

@@ -32,7 +32,29 @@ module-level constants, lowercase helper functions, helper classes, type
 declarations, inline object types and literal Tailwind `animate-spin` classes.
 They cannot determine the purpose of every function, animation or string.
 
-Review these behaviors when changing a view.
+### Organize a view
+
+- Keep multi-step handlers like [`handleSubmit`](../taskflow/src/components/ProjectForm.tsx)
+  in the component. The form owns validation and field resets.
+- Put data hooks in [`src/hooks/data/`](../taskflow/src/hooks/data/) alongside
+  their HTTP clients and query keys. Put other custom hooks directly in
+  [`src/hooks/`](../taskflow/src/hooks/). Keep component props and display
+  constants in `src/components/` so data hooks do not depend on views.
+- Put TanStack Query calls, retry policy and cache updates in feature hooks.
+  [`useProjects()`](../taskflow/src/hooks/data/useProjects.ts) needs no arguments.
+  [`useCreateProject({ onCreate })`](../taskflow/src/hooks/data/useCreateProject.ts)
+  takes a typed options object with only the form's success callback.
+  Pass the project input to `mutate`.
+  Avoid exposing the entire TanStack options object to callers.
+- Define keys in the [query key factory](../taskflow/src/hooks/data/queryKeys.ts).
+  Use the same factory function for reads, cancellation, updates, invalidation
+  and test fixtures. Include any filters or IDs that change the result in the key.
+- Keep feature-specific helpers beside the view. Put general helpers in
+  `src/shared/`. Reuse [date and time formatters](../taskflow/src/shared/date.utils.ts)
+  for local display and [`range(count)`](../taskflow/src/shared/range.utils.ts)
+  for fixed slots such as skeleton rows. Use record IDs as keys for live data.
+
+### Review behavior
 
 - Delay the request in a browser test. Check that the busy region shows a
   [skeleton](../taskflow/src/components/Skeleton.tsx), then resolves to content,
@@ -63,7 +85,10 @@ Build before the first check on a fresh checkout. Install Chromium once with
 of build, check, unit tests and browser tests. [Playwright](../taskflow/playwright.config.ts)
 needs port 4173 free and runs setup against `smoke.db`. The test server bypasses
 Vite’s development command lock so the local workspace can stay open on port
-3000.
+3000. Creation tests use unique names and leave rows in the test database.
+After changing server integration, verify the production build with a disposable
+database as well. Check that a POST to `/api/projects` returns 201, a duplicate
+returns 409 and GET lists the saved project.
 
 The [root README](../README.md) explains the Conventional Commits hook.
 The [app scripts](../taskflow/package.json) define the exact checks.

@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import { ChevronRight, RefreshCw } from "lucide-react"
-import { useHealth } from "./useHealth"
+import { useHealth } from "../hooks/data/useHealth"
 import { Skeleton } from "./Skeleton"
 
 export function DatabaseStatus() {
