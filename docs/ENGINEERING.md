@@ -63,7 +63,10 @@ Build before the first check on a fresh checkout. Install Chromium once with
 of build, check, unit tests and browser tests. [Playwright](../taskflow/playwright.config.ts)
 needs port 4173 free and runs setup against `smoke.db`. The test server bypasses
 Vite’s development command lock so the local workspace can stay open on port
-3000.
+3000. Creation tests use unique names and leave rows in the test database.
+After changing server integration, verify the production build with a disposable
+database as well. Check that a POST to `/api/projects` returns 201, a duplicate
+returns 409 and GET lists the saved project.
 
 The [root README](../README.md) explains the Conventional Commits hook.
 The [app scripts](../taskflow/package.json) define the exact checks.

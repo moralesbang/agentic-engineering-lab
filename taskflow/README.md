@@ -1,6 +1,6 @@
 # TaskFlow
 
-TaskFlow is a single-user, local project tracker. This scaffold displays an empty workspace and a live database check. It has no sign-in, remote services or project editing. Keep the server on loopback while authentication is absent.
+TaskFlow is a single-user, local project tracker. Create and list projects and check database connectivity. It has no sign-in, remote services or project editing. Keep the server on loopback while authentication is absent.
 
 ## Run locally
 
@@ -12,7 +12,11 @@ bun run setup
 bun run dev
 ```
 
-Open [TaskFlow](http://127.0.0.1:3000). Setup generates Prisma Client and applies the initial migration to `taskflow.db`. No credentials or environment file are needed. The optional `TASKFLOW_DB` variable selects a different local file. Use the same path for setup and the server.
+Open [TaskFlow](http://127.0.0.1:3000). Setup generates Prisma Client and applies pending migrations to `taskflow.db`. No credentials or environment file are needed. The optional `TASKFLOW_DB` variable selects a different local file. Use the same path for setup and the server.
+
+## Projects
+
+Enter a project name and an optional description on the Projects page, then select **Create project**. Names must be unique regardless of case and surrounding whitespace. Saved projects appear newest first and persist across reloads. For existing workspaces, run `bun run setup` to apply the project migration before restarting the server.
 
 ## Application health
 

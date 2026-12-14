@@ -8,7 +8,9 @@ datasource db {
 }
 
 model Project {
-  id        String   @id @default(cuid())
-  name      String
-  createdAt DateTime @default(now())
+  id          String   @id @default(cuid())
+  name        String
+  nameKey     String?  @unique
+  description String?
+  createdAt   DateTime @default(now())
 }

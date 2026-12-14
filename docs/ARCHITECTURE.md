@@ -15,6 +15,20 @@ pages and HTTP handlers. SQLite stores data in a local file. See
 | Response construction and database access | [Server modules](../taskflow/src/server/) |
 | Stored data and schema changes | [Prisma schema and migrations](../taskflow/prisma/) |
 
+## How projects are saved
+
+[Projects](../taskflow/src/components/Projects.tsx) uses TanStack Query with
+`["projects"]`. [GET /api/projects](../taskflow/src/routes/api/projects.ts)
+returns an array ordered by descending creation time, then descending ID.
+Each [project](../taskflow/src/shared/projects.ts) has an ID, name, nullable
+description and ISO creation timestamp.
+
+POST to the same route accepts JSON with a required name and optional description.
+The [handlers](../taskflow/src/server/projects.ts) return 201 with the saved project,
+400 for invalid input, 415 for a non-JSON media type, 409 for a duplicate name
+or 503 for database failures. The form disables submission while saving, adds
+the returned project to the cached list and refreshes it from SQLite.
+
 ## How a health check works
 
 1. The workspace and health page call [useHealth](../taskflow/src/components/useHealth.ts).
