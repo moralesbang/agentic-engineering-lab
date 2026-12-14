@@ -1,0 +1,36 @@
+# TaskFlow architecture
+
+TaskFlow is a modular monolith. One TanStack Start application serves React
+pages and HTTP handlers. SQLite stores data in a local file. See
+[ADR 0001](adr/0001-architecture.md) for the trade-offs.
+
+## Where changes belong
+
+| Concern | Entry point |
+| --- | --- |
+| Page URLs and HTTP handlers | [File-based routes](../taskflow/src/routes/) |
+| Shared query cache and document shell | [Root route](../taskflow/src/routes/__root.tsx) |
+| Views and browser queries | [Components](../taskflow/src/components/) |
+| Wire types safe for both client and server | [Shared types](../taskflow/src/shared/) |
+| Response construction and database access | [Server modules](../taskflow/src/server/) |
+| Stored data and schema changes | [Prisma schema and migrations](../taskflow/prisma/) |
+
+## How a health check works
+
+1. The workspace and health page call [useHealth](../taskflow/src/components/useHealth.ts).
+   Both read the same TanStack Query key, `["health"]`, so navigation preserves recent checks.
+2. [GET /api/health](../taskflow/src/routes/api/health.ts) passes the database
+   probe to [healthResponse](../taskflow/src/server/health.ts). Tests can supply
+   a probe that throws to exercise the failure path.
+3. [checkDatabase](../taskflow/src/server/db.server.ts) reuses a Prisma client
+   with the libSQL adapter. It requests only the first project ID. A successful
+   read verifies the table exists even when there are no rows.
+4. The browser checks the HTTP status and JSON fields together, then appends a
+   timed result to the cache. See [health states](DOMAIN.md) for the mapping.
+
+## Build and runtime
+
+[Vite](../taskflow/vite.config.ts) integrates TanStack Start, React, Tailwind CSS
+and Nitro. Nitro targets Bun. The production entry point is
+`taskflow/.output/server/index.mjs`. Both the [Prisma CLI](../taskflow/prisma.config.ts)
+and server use [databaseUrl](../taskflow/src/server/database-url.ts) to locate SQLite.

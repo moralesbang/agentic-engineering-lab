@@ -1,0 +1,37 @@
+# TaskFlow domain
+
+## Workspace and projects
+
+The **workspace** is the local Projects view. There is no persisted workspace
+or user identity. **Project** is the only model in the
+[Prisma schema](../taskflow/prisma/schema.prisma).
+
+| Field | Meaning |
+| --- | --- |
+| `id` | String primary key with a generated CUID default |
+| `name` | Required string. The schema allows duplicate names. |
+| `createdAt` | Required timestamp defaulting to creation time |
+
+An empty project table is healthy. A successful check proves the table can be
+read. It says nothing about write access or whether any projects exist.
+
+## Health checks
+
+Each check represents one browser request to `GET /api/health`. The
+[response type](../taskflow/src/shared/health.ts) describes the fields.
+The [browser probe](../taskflow/src/components/useHealth.ts) interprets them together.
+
+| HTTP result | JSON `status` | JSON `database` | Browser state | Meaning |
+| --- | --- | --- | --- | --- |
+| 200 | `ok` | `connected` | `healthy` | API responded and SQLite read succeeded |
+| 503 | `unavailable` | `unavailable` | `database` | API responded and the database check failed |
+| Unexpected status or body | — | — | `invalid` | Response did not match the contract. Database state unknown. |
+| Fetch failure or timeout | — | — | `unreachable` | No usable response. Database state unknown. |
+
+Before the first result, the workspace shows **Checking…**. It summarizes
+`healthy` as **Connected** and all failures as **Unavailable**.
+
+Checks run every 30 seconds while the tab is active and on manual refresh.
+The request timeout is five seconds. Each result records completion time and
+elapsed milliseconds measured in the browser, including network time. The
+query cache retains the latest 30 results. Reloading clears the history.
