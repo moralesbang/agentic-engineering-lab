@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+body {
+  background: #fafbfc;
+  color: #1a2335;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.grid-paper {
+  background-image: radial-gradient(#cbd3e2 0.8px, transparent 1px);
+  background-size: 13px 13px;
+  mask-image: radial-gradient(ellipse, black 28%, transparent 70%);
+}

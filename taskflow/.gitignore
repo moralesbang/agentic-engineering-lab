@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.output/
+.tanstack/
+.vite/
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+coverage/
+playwright-report/
+test-results/
+.DS_Store
+.nitro/
+src/generated/
+src/routeTree.gen.ts

@@ -1,0 +1,44 @@
+# TaskFlow
+
+TaskFlow is a single-user, local project tracker. This scaffold displays an empty workspace and a live database check. It has no sign-in, remote services or project editing. Keep the server on loopback while authentication is absent.
+
+## Run locally
+
+Use Bun 1.4 and Node.js 24 LTS for the CLI tools. From this directory, run
+
+```sh
+bun install
+bun run setup
+bun run dev
+```
+
+Open [TaskFlow](http://127.0.0.1:3000). Setup generates Prisma Client and applies the initial migration to `taskflow.db`. No credentials or environment file are needed. The optional `TASKFLOW_DB` variable selects a different local file. Use the same path for setup and the server.
+
+## Application health
+
+Select the status in the workspace header or open [Application health](http://127.0.0.1:3000/health). TaskFlow checks the API and SQLite every 30 seconds while the tab is active. **Check now** runs an immediate check. The history shows up to 30 real results and resets on reload.
+
+A database failure can still leave the API responding. If the API cannot be reached or returns an unexpected response, SQLite status is unknown. Check duration measures the entire request from the browser.
+
+## Architecture
+
+The modular monolith runs the React UI and HTTP routes in one TanStack Start app. Bun manages dependencies and runs the production server. Vite builds the app with Tailwind CSS and Nitro.
+
+- `src/routes` contains the page and HTTP entry points. TanStack Router generates the route tree on dev or build.
+- `src/components` contains the workspace shell. TanStack Query refreshes its status every 30 seconds and on manual request.
+- `src/server` owns database access through Prisma and the libSQL adapter for local SQLite. The initial migration creates an empty Project table.
+- `GET /api/health` checks that the Project table can be read. It returns HTTP 200 on success or 503 if unavailable.
+
+## Verify
+
+After setup, run
+
+```sh
+bun run test
+bun run build
+bun run typecheck
+bunx playwright install chromium
+bun run test:e2e
+```
+
+Build before the first type check to generate the route tree. Playwright starts its own server at 127.0.0.1 on port 4173 and uses a separate `smoke.db`. Run `bun run start` to serve the production build locally.
