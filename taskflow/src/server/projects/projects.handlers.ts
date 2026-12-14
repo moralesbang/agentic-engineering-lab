@@ -1,4 +1,4 @@
-import type { Project } from "../shared/projects"
+import type { Project } from "../../contracts/projects.contract"
 
 type StoredProject = Omit<Project, "createdAt"> & { createdAt: Date }
 

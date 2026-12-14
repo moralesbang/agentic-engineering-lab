@@ -22,18 +22,27 @@ Prefer a single typed object with named properties for function and custom hook
 parameters. Destructure it in the signature. Even a single callback should have
 a name at the call site, as in `useCreateProject({ onCreate: resetForm })`.
 
-## TaskFlow components
+## TaskFlow placement
 
-- Put one React component in each `src/components/*.tsx` file. Keep helpers,
+- Keep routes thin. Compose independent features in `src/pages/`. API routes
+  inject repositories into handlers in `src/server/<feature>/`. Keep the
+  Prisma client and SQLite URL in `src/server/db/`.
+- Put JSON wire types in `src/contracts/`. Share reusable UI and utilities
+  across features and pages in `src/shared/`. Neither area imports pages
+  or features. Use direct imports throughout.
+- Put feature UI in `src/features/<feature>/components/`, props and labels
+  beside it, and feature types, constants and HTTP clients at the feature root.
+  Access clients through feature hooks from pages and components.
+- Put one PascalCase React component in each production view file. Keep helpers,
   constants and types (including props) in separate `.ts` modules. Keep render
   state, derived values and event handlers local to their component. Give
   multi-step handlers names such as `handleSubmit`.
-- Keep custom hooks out of `src/components/`. Put data fetching, mutation and
-  cache hooks in `src/hooks/data/` and all other hooks directly in `src/hooks/`.
+- Put feature hooks in `src/features/<feature>/hooks/`. Create
+  `src/shared/hooks/` only for hooks reused across features or pages.
 - Wrap TanStack queries and mutations in feature hooks with only the inputs
   callers need. Keep cache operations in hooks and use the
-  [query key factory](taskflow/src/hooks/data/queryKeys.ts) in hooks and tests.
-- Check [shared utilities](taskflow/src/shared/) before adding helpers for
+  [query key factory](taskflow/src/queryKeys.ts) in hooks and tests.
+- Check [shared utilities](taskflow/src/shared/utils/) before adding helpers for
   common tasks such as date formatting or generating placeholder indices.
 - Show skeletons shaped like the pending content. Mark the region busy and
   hide decorative placeholders from assistive technology. Keep existing content

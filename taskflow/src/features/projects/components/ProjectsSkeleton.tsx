@@ -1,5 +1,5 @@
-import { range } from "../shared/range.utils"
-import { Skeleton } from "./Skeleton"
+import { range } from "../../../shared/utils/range.utils"
+import { Skeleton } from "../../../shared/components/Skeleton"
 
 export function ProjectsSkeleton() {
   return (

@@ -1,7 +1,7 @@
 import { Database, Server } from "lucide-react"
-import type { LatestCheckProps } from "./health.types"
+import type { LatestCheckProps } from "./health.props"
 
-export function Services({ latest }: LatestCheckProps) {
+export function HealthServices({ latest }: LatestCheckProps) {
   const state = latest.state
   const services = [
     {

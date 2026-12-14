@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import { ChevronRight, RefreshCw } from "lucide-react"
-import { useHealth } from "../hooks/data/useHealth"
-import { Skeleton } from "./Skeleton"
+import { useHealth } from "../hooks/useHealth"
+import { Skeleton } from "../../../shared/components/Skeleton"
 
 export function DatabaseStatus() {
   const { latest, isFetching, refetch } = useHealth()

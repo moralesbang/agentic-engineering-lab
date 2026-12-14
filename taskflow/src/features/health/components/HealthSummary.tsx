@@ -1,9 +1,9 @@
 import { Activity, CircleAlert } from "lucide-react"
-import { formatTime } from "../shared/date.utils"
-import { summaries } from "./health.constants"
-import type { LatestCheckProps } from "./health.types"
+import { formatTime } from "../../../shared/utils/date.utils"
+import { summaries } from "./health.labels"
+import type { LatestCheckProps } from "./health.props"
 
-export function Summary({ latest }: LatestCheckProps) {
+export function HealthSummary({ latest }: LatestCheckProps) {
   const state = latest.state
   const healthy = state === "healthy"
   const Icon = healthy ? Activity : CircleAlert

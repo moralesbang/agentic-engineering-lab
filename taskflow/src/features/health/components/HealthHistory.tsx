@@ -1,10 +1,10 @@
-import { historyLimit } from "../hooks/data/health.constants"
-import { formatTime } from "../shared/date.utils"
-import { range } from "../shared/range.utils"
-import { summaries } from "./health.constants"
-import type { HistoryProps } from "./health.types"
+import { historyLimit } from "../health.constants"
+import { formatTime } from "../../../shared/utils/date.utils"
+import { range } from "../../../shared/utils/range.utils"
+import { summaries } from "./health.labels"
+import type { HistoryProps } from "./health.props"
 
-export function History({ checks }: HistoryProps) {
+export function HealthHistory({ checks }: HistoryProps) {
   const passed = checks.filter((check) => check.state === "healthy").length
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">

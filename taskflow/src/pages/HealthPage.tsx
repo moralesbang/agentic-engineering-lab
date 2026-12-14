@@ -1,12 +1,12 @@
 import { Link } from "@tanstack/react-router"
 import { ArrowLeft, RefreshCw } from "lucide-react"
-import { useHealth } from "../hooks/data/useHealth"
-import { intervalSeconds } from "../hooks/data/health.constants"
-import { Header } from "./Header"
-import { Summary } from "./Summary"
-import { Services } from "./Services"
-import { History } from "./History"
-import { Skeleton } from "./Skeleton"
+import { useHealth } from "../features/health/hooks/useHealth"
+import { intervalSeconds } from "../features/health/health.constants"
+import { Header } from "../shared/components/Header"
+import { HealthSummary } from "../features/health/components/HealthSummary"
+import { HealthServices } from "../features/health/components/HealthServices"
+import { HealthHistory } from "../features/health/components/HealthHistory"
+import { Skeleton } from "../shared/components/Skeleton"
 
 export function HealthPage() {
   const { checks, latest, isFetching, refetch } = useHealth()
@@ -41,9 +41,9 @@ export function HealthPage() {
         </div>
         {latest ? (
           <>
-            <Summary latest={latest} />
-            <Services latest={latest} />
-            <History checks={checks} />
+            <HealthSummary latest={latest} />
+            <HealthServices latest={latest} />
+            <HealthHistory checks={checks} />
           </>
         ) : (
           <div aria-busy="true" className="space-y-5">

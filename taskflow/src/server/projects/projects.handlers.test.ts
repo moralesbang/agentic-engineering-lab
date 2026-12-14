@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest"
-import { createProjectResponse, listProjectsResponse } from "./projects"
+import { createProjectResponse, listProjectsResponse } from "./projects.handlers"
 
 function post(body: string, type = "application/json") {
   return new Request("http://localhost/api/projects", {
