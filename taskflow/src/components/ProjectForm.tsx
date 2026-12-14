@@ -7,9 +7,11 @@ export function ProjectForm() {
   const [name, setName] = useState("")
   const [description, setDescription] = useState("")
   const [invalid, setInvalid] = useState(false)
-  const creation = useCreateProject(() => {
-    setName("")
-    setDescription("")
+  const creation = useCreateProject({
+    onCreate: () => {
+      setName("")
+      setDescription("")
+    },
   })
   const duplicate = creation.error instanceof DuplicateNameError
 

@@ -16,6 +16,12 @@ Check the relevant code and tests before relying on a guide. Update affected gui
 when behavior or workflows change. Record a decision that replaces an existing ADR
 in a new numbered file under `docs/adr/` and link the two records.
 
+## TypeScript conventions
+
+Prefer a single typed object with named properties for function and custom hook
+parameters. Destructure it in the signature. Even a single callback should have
+a name at the call site, as in `useCreateProject({ onCreate: resetForm })`.
+
 ## TaskFlow components
 
 - Put one React component in each `src/components/*.tsx` file. Keep helpers,

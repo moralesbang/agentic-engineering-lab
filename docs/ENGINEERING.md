@@ -42,8 +42,9 @@ They cannot determine the purpose of every function, animation or string.
   constants in `src/components/` so data hooks do not depend on views.
 - Put TanStack Query calls, retry policy and cache updates in feature hooks.
   [`useProjects()`](../taskflow/src/hooks/data/useProjects.ts) needs no arguments.
-  [`useCreateProject(onCreated)`](../taskflow/src/hooks/data/useCreateProject.ts)
-  takes only the form's success callback. Pass the project input to `mutate`.
+  [`useCreateProject({ onCreate })`](../taskflow/src/hooks/data/useCreateProject.ts)
+  takes a typed options object with only the form's success callback.
+  Pass the project input to `mutate`.
   Avoid exposing the entire TanStack options object to callers.
 - Define keys in the [query key factory](../taskflow/src/hooks/data/queryKeys.ts).
   Use the same factory function for reads, cancellation, updates, invalidation
