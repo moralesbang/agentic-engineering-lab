@@ -38,9 +38,10 @@ pages and HTTP handlers. SQLite stores data in a local file. See
    It checks normalized names on creation and keeps name keys private.
    The [public project](../taskflow/src/contracts/projects.contract.ts)
    includes an ID, name, nullable description and ISO creation timestamp.
-4. POST returns 201 on success. The hook resets the form, cancels stale reads,
-   prepends the saved project to any cached list without duplicating its ID,
-   then invalidates the list to refresh the order.
+4. POST returns 201 on success. The form resets its TanStack Form fields in the
+   hook's success callback. The hook cancels stale reads, prepends the saved
+   project to any cached list without duplicating its ID, then invalidates the
+   list to refresh the order.
 5. Failures preserve the draft. For a duplicate (409), the client throws
    `DuplicateNameError` and the hook exposes `isDuplicateName`. Editing the
    name clears that feedback. Other errors include invalid input (400),
@@ -63,6 +64,8 @@ into the handlers. Updates check the stored status and match both IDs and the ex
 in the write. A stale revision or unavailable transition yields 409. The client refreshes the
 project list so the user can review the current issue before retrying. After a successful write,
 the hook cancels older reads, reconciles the saved row by ID, and invalidates that project's list.
+The [create form](../taskflow/src/features/issues/components/IssueForm.tsx) resets
+its TanStack Form fields in the create mutation's success callback.
 
 ## How a health check works
 
