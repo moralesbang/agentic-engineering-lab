@@ -13,7 +13,9 @@ export function useCreateProject({ onCreate }: UseCreateProjectOptions) {
       const queryKey = queryKeys.projects.list()
       await client.cancelQueries({ queryKey })
       client.setQueryData<Project[]>(queryKey, (previous) =>
-        previous ? [project, ...previous.filter((p) => p.id !== project.id)] : undefined,
+        previous
+          ? [project, ...previous.filter((p) => p.id !== project.id)]
+          : undefined,
       )
       await client.invalidateQueries({ queryKey })
     },

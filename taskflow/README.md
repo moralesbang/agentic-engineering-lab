@@ -1,6 +1,6 @@
 # TaskFlow
 
-TaskFlow is a single-user, local project tracker. Create and list projects and check database connectivity. It has no sign-in, remote services or project editing. Keep the server on loopback while authentication is absent.
+TaskFlow is a single-user, local project tracker. Create projects, manage their issues, and check database connectivity. It has no sign-in, remote services or project editing. Keep the server on loopback while authentication is absent.
 
 ## Run locally
 
@@ -16,7 +16,9 @@ Open [TaskFlow](http://127.0.0.1:3000). Setup generates Prisma Client and applie
 
 ## Projects
 
-Enter a project name and an optional description on the Projects page, then select **Create project**. Names must be unique regardless of case and surrounding whitespace. Saved projects appear newest first and persist across reloads. For existing workspaces, run `bun run setup` to apply the project migration before restarting the server.
+Enter a project name and an optional description on the Projects page, then select **Create project**. Names must be unique regardless of case and surrounding whitespace. Saved projects appear newest first and persist across reloads. For existing workspaces, run `bun run setup` to apply pending migrations before restarting the server.
+
+Select a project name to open its issues. Create an issue, set or clear its assignee, and use the status controls to start, complete, or reopen it.
 
 ## Application health
 

@@ -23,6 +23,8 @@ Run the remaining commands from `taskflow/`. Start development with
 
 ## Component checks
 
+TaskFlow uses Oxfmt with an 80-column print width. Run `bun run format` to apply it.
+
 [Oxlint](../taskflow/.oxlintrc.json) runs the React rules for multiple and nested
 components plus [local rules](../taskflow/component-lint.mjs) on pages, feature components
 and shared components. Tests and the page render helper skip component rules.
@@ -37,7 +39,7 @@ They cannot determine the purpose of every function, animation or string.
 ### Organize a view
 
 - Keep multi-step handlers like [`handleSubmit`](../taskflow/src/features/projects/components/ProjectForm.tsx)
-  in the component. The form owns validation and field resets.
+  in the component and define them as arrow functions. The form owns validation and field resets.
 - Compose independent features in [pages](../taskflow/src/pages/).
   Inside each feature, keep props and labels beside the components.
   Put custom hooks in its `hooks/` directory and HTTP clients, models and

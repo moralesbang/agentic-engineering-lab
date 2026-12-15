@@ -22,8 +22,14 @@ export function HealthServices({ latest }: LatestCheckProps) {
       id: "database",
       icon: Database,
       detail: "Local project database",
-      label: state === "healthy" ? "Connected" : state === "database" ? "Unavailable" : "Unknown",
-      status: state === "healthy" ? "ok" : state === "database" ? "error" : "unknown",
+      label:
+        state === "healthy"
+          ? "Connected"
+          : state === "database"
+            ? "Unavailable"
+            : "Unknown",
+      status:
+        state === "healthy" ? "ok" : state === "database" ? "error" : "unknown",
     },
   ]
 

@@ -13,7 +13,9 @@ export function WorkspacePage() {
         <p className="flex items-center gap-2 text-sm text-slate-500">
           <HardDrive size={16} /> Local workspace
         </p>
-        <h1 className="mt-2 mb-6 text-3xl font-semibold tracking-tight">Projects</h1>
+        <h1 className="mt-2 mb-6 text-3xl font-semibold tracking-tight">
+          Projects
+        </h1>
         <Projects />
       </main>
     </>

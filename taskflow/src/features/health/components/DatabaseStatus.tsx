@@ -14,7 +14,11 @@ export function DatabaseStatus() {
         className="flex items-center gap-1 rounded-md px-2 py-2 hover:bg-slate-100"
       >
         <span className="mr-1 hidden font-semibold sm:inline">Health</span>
-        <output aria-busy={!latest} data-state={latest?.state} className="flex items-center gap-2">
+        <output
+          aria-busy={!latest}
+          data-state={latest?.state}
+          className="flex items-center gap-2"
+        >
           {latest ? (
             <>
               <span

@@ -24,9 +24,12 @@ export function HealthPage() {
       <main className="mx-auto max-w-5xl space-y-5 px-5 py-9 sm:px-10 sm:py-12">
         <div className="flex flex-wrap items-center justify-between gap-4 pb-2">
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight">Application health</h1>
+            <h1 className="text-3xl font-semibold tracking-tight">
+              Application health
+            </h1>
             <p className="mt-2 text-sm text-slate-500">
-              Local workspace · Checks every {intervalSeconds} seconds while this tab is active
+              Local workspace · Checks every {intervalSeconds} seconds while
+              this tab is active
             </p>
           </div>
           <button

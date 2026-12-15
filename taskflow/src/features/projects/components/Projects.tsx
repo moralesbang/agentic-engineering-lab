@@ -1,4 +1,4 @@
-import { ClientOnly } from "@tanstack/react-router"
+import { ClientOnly, Link } from "@tanstack/react-router"
 import { Folder } from "lucide-react"
 import { useProjects } from "../hooks/useProjects"
 import { formatDate } from "../../../shared/utils/date.utils"
@@ -14,9 +14,17 @@ export function Projects() {
         <ProjectForm />
       </ClientOnly>
       {isError && (
-        <p data-testid="projects-load-error" role="alert" className="mb-4 text-sm text-red-700">
+        <p
+          data-testid="projects-load-error"
+          role="alert"
+          className="mb-4 text-sm text-red-700"
+        >
           Could not load projects.{" "}
-          <button type="button" className="cursor-pointer underline" onClick={() => void refetch()}>
+          <button
+            type="button"
+            className="cursor-pointer underline"
+            onClick={() => void refetch()}
+          >
             Try again
           </button>
         </p>
@@ -34,14 +42,25 @@ export function Projects() {
                 <Folder size={20} />
               </span>
               <div>
-                <h2 className="font-semibold wrap-anywhere">{project.name}</h2>
+                <h2 className="font-semibold wrap-anywhere">
+                  <Link
+                    className="text-indigo-700 hover:underline"
+                    to="/projects/$projectId/issues"
+                    params={{ projectId: project.id }}
+                  >
+                    {project.name}
+                  </Link>
+                </h2>
                 {project.description && (
                   <p className="my-1 text-sm wrap-anywhere whitespace-pre-wrap text-slate-600">
                     {project.description}
                   </p>
                 )}
                 <p className="text-xs text-slate-500">
-                  Created <time dateTime={project.createdAt}>{formatDate(project.createdAt)}</time>
+                  Created{" "}
+                  <time dateTime={project.createdAt}>
+                    {formatDate(project.createdAt)}
+                  </time>
                 </p>
               </div>
             </li>
