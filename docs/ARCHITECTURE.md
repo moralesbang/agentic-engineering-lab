@@ -4,6 +4,10 @@ TaskFlow is a modular monolith. One TanStack Start application serves React
 pages and HTTP handlers. SQLite stores data in a local file. See
 [ADR 0001](adr/0001-architecture.md) for the trade-offs.
 
+[ADR 0002](adr/0002-authentication.md) records the decision to use server-side
+sessions. The [proposed data model](assets/authentication-data-model.md) shows
+how project ownership will work. Authentication is pending implementation.
+
 ## Where changes belong
 
 | Concern | Entry point |
