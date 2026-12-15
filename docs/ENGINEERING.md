@@ -14,6 +14,14 @@ The Queries tab shows `["projects"]` in the workspace and
 `["issues", projectId]` after opening a project's Issues page. The launcher
 is available only in development. [TanStack Query Devtools guide](https://tanstack.com/query/v5/docs/framework/react/devtools)
 
+## Plan a change with Spec Kit
+
+Open Codex from the repository root to use the Spec Kit skills in
+`.agents/skills/`. Start with `$speckit-constitution` to capture the rules in
+`AGENTS.md` and the engineering guides, then use `$speckit-specify` to describe
+the change. Spec Kit keeps its workflow and templates under `.specify/`.
+[Spec Kit guide for Codex](https://github.github.com/spec-kit/integrations/codex.html)
+
 ## Make a change
 
 - Edit route files under `src/routes/`. Dev and build regenerate `src/routeTree.gen.ts`.
