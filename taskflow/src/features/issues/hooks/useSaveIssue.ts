@@ -12,9 +12,12 @@ export function useSaveIssue({ projectId }: { projectId: string }) {
       await client.cancelQueries({ queryKey, exact: true })
       client.setQueryData<Issue[]>(queryKey, (previous) => {
         if (!previous) return
-        if (!previous.some((issue) => issue.id === saved.id)) return [saved, ...previous]
+        if (!previous.some((issue) => issue.id === saved.id))
+          return [saved, ...previous]
         return previous.map((issue) =>
-          issue.id === saved.id && saved.revision >= issue.revision ? saved : issue,
+          issue.id === saved.id && saved.revision >= issue.revision
+            ? saved
+            : issue,
         )
       })
       await client.invalidateQueries({ queryKey, exact: true })
@@ -28,6 +31,8 @@ export function useSaveIssue({ projectId }: { projectId: string }) {
   })
   return {
     ...mutation,
-    conflict: mutation.error instanceof IssueRequestError && mutation.error.status === 409,
+    conflict:
+      mutation.error instanceof IssueRequestError &&
+      mutation.error.status === 409,
   }
 }

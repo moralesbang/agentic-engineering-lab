@@ -14,9 +14,17 @@ export function Projects() {
         <ProjectForm />
       </ClientOnly>
       {isError && (
-        <p data-testid="projects-load-error" role="alert" className="mb-4 text-sm text-red-700">
+        <p
+          data-testid="projects-load-error"
+          role="alert"
+          className="mb-4 text-sm text-red-700"
+        >
           Could not load projects.{" "}
-          <button type="button" className="cursor-pointer underline" onClick={() => void refetch()}>
+          <button
+            type="button"
+            className="cursor-pointer underline"
+            onClick={() => void refetch()}
+          >
             Try again
           </button>
         </p>
@@ -49,7 +57,10 @@ export function Projects() {
                   </p>
                 )}
                 <p className="text-xs text-slate-500">
-                  Created <time dateTime={project.createdAt}>{formatDate(project.createdAt)}</time>
+                  Created{" "}
+                  <time dateTime={project.createdAt}>
+                    {formatDate(project.createdAt)}
+                  </time>
                 </p>
               </div>
             </li>

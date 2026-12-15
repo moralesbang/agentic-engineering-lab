@@ -36,7 +36,12 @@
           {
             "patterns": [
               {
-                "group": ["**/server/**", "**/*.server", "**/generated/**", "@prisma/*"],
+                "group": [
+                  "**/server/**",
+                  "**/*.server",
+                  "**/generated/**",
+                  "@prisma/*"
+                ],
                 "message": "Keep database and server code out of browser modules and contracts."
               }
             ]
@@ -52,7 +57,12 @@
           {
             "patterns": [
               {
-                "group": ["**/server/**", "**/*.server", "**/generated/**", "@prisma/*"],
+                "group": [
+                  "**/server/**",
+                  "**/*.server",
+                  "**/generated/**",
+                  "@prisma/*"
+                ],
                 "message": "Keep database and server code out of browser modules and contracts."
               },
               {
@@ -72,7 +82,12 @@
           {
             "patterns": [
               {
-                "group": ["**/server/**", "**/*.server", "**/generated/**", "@prisma/*"],
+                "group": [
+                  "**/server/**",
+                  "**/*.server",
+                  "**/generated/**",
+                  "@prisma/*"
+                ],
                 "message": "Keep database and server code out of browser modules and contracts."
               },
               {

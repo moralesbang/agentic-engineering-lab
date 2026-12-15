@@ -7,7 +7,7 @@ export function IssueForm({ projectId }: ProjectProps) {
   const [description, setDescription] = useState("")
   const [assignee, setAssignee] = useState("")
   const save = useSaveIssue({ projectId })
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     save.mutate(
       { input: { title, description, assignee } },
@@ -21,7 +21,11 @@ export function IssueForm({ projectId }: ProjectProps) {
     )
   }
   return (
-    <form aria-label="Create issue" onSubmit={handleSubmit} className="issue-panel mb-6">
+    <form
+      aria-label="Create issue"
+      onSubmit={handleSubmit}
+      className="issue-panel mb-6"
+    >
       <fieldset disabled={save.isPending} className="grid gap-4">
         <label>
           Title
@@ -48,7 +52,10 @@ export function IssueForm({ projectId }: ProjectProps) {
             onChange={(e) => setAssignee(e.target.value)}
           />
         </label>
-        <button className="justify-self-start bg-indigo-600 text-white" disabled={!title.trim()}>
+        <button
+          className="justify-self-start bg-indigo-600 text-white"
+          disabled={!title.trim()}
+        >
           Create issue
         </button>
       </fieldset>

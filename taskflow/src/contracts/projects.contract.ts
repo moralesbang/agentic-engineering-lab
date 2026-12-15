@@ -5,4 +5,6 @@ export type Project = {
   createdAt: string
 }
 
-export type ProjectInput = Pick<Project, "name"> & { description?: string | null }
+export type ProjectInput = Pick<Project, "name"> & {
+  description?: string | null
+}

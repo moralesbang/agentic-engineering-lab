@@ -7,7 +7,11 @@ export function ProjectIssuesPage() {
   return (
     <>
       <Header>
-        <Link data-testid="back-to-projects" to="/" className="text-indigo-700 hover:underline">
+        <Link
+          data-testid="back-to-projects"
+          to="/"
+          className="text-indigo-700 hover:underline"
+        >
           All projects
         </Link>
       </Header>

@@ -1,4 +1,8 @@
-import type { Issue, CreateIssue, UpdateIssue } from "../../contracts/issues.contract"
+import type {
+  Issue,
+  CreateIssue,
+  UpdateIssue,
+} from "../../contracts/issues.contract"
 
 export class IssueRequestError extends Error {
   constructor(readonly status: number) {
@@ -16,7 +20,13 @@ async function request<T>(url: string, options: RequestInit): Promise<T> {
   return response.json() as Promise<T>
 }
 
-export function fetchIssues({ projectId, signal }: { projectId: string; signal: AbortSignal }) {
+export function fetchIssues({
+  projectId,
+  signal,
+}: {
+  projectId: string
+  signal: AbortSignal
+}) {
   return request<Issue[]>(listUrl(projectId), { signal })
 }
 
@@ -24,11 +34,18 @@ export type IssueWrite =
   | { input: CreateIssue; issueId?: never }
   | { input: UpdateIssue; issueId: string }
 
-export function saveIssue({ projectId, input, issueId }: IssueWrite & { projectId: string }) {
+export function saveIssue({
+  projectId,
+  input,
+  issueId,
+}: IssueWrite & { projectId: string }) {
   const url = listUrl(projectId)
-  return request<Issue>(issueId ? url + "/" + encodeURIComponent(issueId) : url, {
-    method: issueId ? "PATCH" : "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(input),
-  })
+  return request<Issue>(
+    issueId ? url + "/" + encodeURIComponent(issueId) : url,
+    {
+      method: issueId ? "PATCH" : "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+  )
 }

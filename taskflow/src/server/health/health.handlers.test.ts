@@ -13,5 +13,8 @@ test("returns 503 without leaking database details", async () => {
     throw new Error("private database path")
   })
   expect(response.status).toBe(503)
-  expect(await response.json()).toEqual({ status: "unavailable", database: "unavailable" })
+  expect(await response.json()).toEqual({
+    status: "unavailable",
+    database: "unavailable",
+  })
 })

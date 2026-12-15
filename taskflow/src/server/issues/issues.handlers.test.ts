@@ -1,5 +1,9 @@
 import { expect, test, vi } from "vitest"
-import { createIssueResponse, listIssuesResponse, updateIssueResponse } from "./issues.handlers"
+import {
+  createIssueResponse,
+  listIssuesResponse,
+  updateIssueResponse,
+} from "./issues.handlers"
 
 const projectId = "project"
 const issueId = "issue"
@@ -33,9 +37,10 @@ test.each([
   '{"title":"a","assignee":false}',
 ])("rejects create body %s", async (body) => {
   const create = vi.fn<() => Promise<typeof saved>>(async () => saved)
-  expect((await createIssueResponse({ projectId, request: request(body), create })).status).toBe(
-    400,
-  )
+  expect(
+    (await createIssueResponse({ projectId, request: request(body), create }))
+      .status,
+  ).toBe(400)
   expect(create).not.toHaveBeenCalled()
 })
 
@@ -60,7 +65,9 @@ test.each([
       await updateIssueResponse({
         projectId,
         issueId,
-        request: request(typeof body === "string" ? body : JSON.stringify(body)),
+        request: request(
+          typeof body === "string" ? body : JSON.stringify(body),
+        ),
         update,
       })
     ).status,
@@ -72,7 +79,9 @@ test("normalizes text and serializes the saved issue", async () => {
   const create = vi.fn<() => Promise<typeof saved>>(async () => saved)
   const response = await createIssueResponse({
     projectId,
-    request: request(JSON.stringify({ title: " First ", description: " ", assignee: " Ada " })),
+    request: request(
+      JSON.stringify({ title: " First ", description: " ", assignee: " Ada " }),
+    ),
     create,
   })
   expect(create).toHaveBeenCalledWith({
@@ -80,7 +89,10 @@ test("normalizes text and serializes the saved issue", async () => {
     input: { title: "First", description: null, assignee: "Ada" },
   })
   expect(response.status).toBe(201)
-  expect(await response.json()).toEqual({ ...saved, createdAt: saved.createdAt.toISOString() })
+  expect(await response.json()).toEqual({
+    ...saved,
+    createdAt: saved.createdAt.toISOString(),
+  })
   const update = vi.fn<() => Promise<typeof saved>>(async () => saved)
   for (const [raw, normalized] of [
     [" Ada ", "Ada"],
@@ -104,8 +116,15 @@ test("normalizes text and serializes the saved issue", async () => {
 
 test("maps repository outcomes and media types to HTTP responses", async () => {
   const create = (fn: () => Promise<typeof saved | null>, mediaType?: string) =>
-    createIssueResponse({ projectId, create: fn, request: request('{"title":"First"}', mediaType) })
-  const patch = (fn: () => Promise<typeof saved | null | "conflict">, mediaType?: string) =>
+    createIssueResponse({
+      projectId,
+      create: fn,
+      request: request('{"title":"First"}', mediaType),
+    })
+  const patch = (
+    fn: () => Promise<typeof saved | null | "conflict">,
+    mediaType?: string,
+  ) =>
     updateIssueResponse({
       projectId,
       issueId,

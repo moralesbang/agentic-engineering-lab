@@ -1,7 +1,12 @@
 import { Prisma } from "../../generated/prisma/client"
 import { database } from "../db/client.server"
 
-const projectFields = { id: true, name: true, description: true, createdAt: true }
+const projectFields = {
+  id: true,
+  name: true,
+  description: true,
+  createdAt: true,
+}
 
 export function listProjects() {
   return database().project.findMany({
@@ -21,7 +26,8 @@ export async function createProject(name: string, description: string | null) {
     where: { nameKey: null },
     select: { name: true },
   })
-  if (legacy.some((project) => nameKeyFor(project.name) === nameKey)) return null
+  if (legacy.some((project) => nameKeyFor(project.name) === nameKey))
+    return null
 
   try {
     return await database().project.create({
@@ -29,7 +35,11 @@ export async function createProject(name: string, description: string | null) {
       select: projectFields,
     })
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return null
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    )
+      return null
     throw error
   }
 }

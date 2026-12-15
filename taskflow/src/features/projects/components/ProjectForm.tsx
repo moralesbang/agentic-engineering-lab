@@ -14,7 +14,7 @@ export function ProjectForm() {
   })
   const duplicate = creation.isDuplicateName
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (creation.isPending) return
     const trimmedName = name.trim()
@@ -57,11 +57,14 @@ export function ProjectForm() {
           role="alert"
           className="text-sm text-red-700"
         >
-          {duplicate ? "A project with this name already exists." : "Enter a project name."}
+          {duplicate
+            ? "A project with this name already exists."
+            : "Enter a project name."}
         </p>
       )}
       <label htmlFor="project-description" className="text-sm font-medium">
-        Description <span className="font-normal text-slate-500">(optional)</span>
+        Description{" "}
+        <span className="font-normal text-slate-500">(optional)</span>
       </label>
       <textarea
         id="project-description"

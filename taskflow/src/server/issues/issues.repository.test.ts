@@ -5,7 +5,11 @@ import { join } from "node:path"
 import { DatabaseSync } from "node:sqlite"
 import type { IssueStatus } from "../../contracts/issues.contract"
 import { database } from "../db/client.server"
-import { createIssue, listIssues, updateIssue } from "./issues.repository.server"
+import {
+  createIssue,
+  listIssues,
+  updateIssue,
+} from "./issues.repository.server"
 
 const dir = mkdtempSync(join(tmpdir(), "taskflow-issues-"))
 const projectId = "existing"
@@ -13,10 +17,21 @@ beforeAll(() => {
   const path = join(dir, "test.db")
   vi.stubEnv("TASKFLOW_DB", path)
   const db = new DatabaseSync(path)
-  for (const migration of ["0001_init", "0002_project_creation", "0003_issues"]) {
-    db.exec(readFileSync(join("prisma/migrations", migration, "migration.sql"), "utf8"))
+  for (const migration of [
+    "0001_init",
+    "0002_project_creation",
+    "0003_issues",
+  ]) {
+    db.exec(
+      readFileSync(
+        join("prisma/migrations", migration, "migration.sql"),
+        "utf8",
+      ),
+    )
     if (migration === "0002_project_creation")
-      db.exec("INSERT INTO Project(id,name) VALUES ('existing','Existing'),('other','Other')")
+      db.exec(
+        "INSERT INTO Project(id,name) VALUES ('existing','Existing'),('other','Other')",
+      )
   }
   db.close()
 })
@@ -27,13 +42,21 @@ afterAll(async () => {
 })
 
 test("upgrades populated projects and distinguishes missing projects", async () => {
-  for (const id of [projectId, "other"]) expect(await listIssues({ projectId: id })).toEqual([])
+  for (const id of [projectId, "other"])
+    expect(await listIssues({ projectId: id })).toEqual([])
   expect(await listIssues({ projectId: "missing" })).toBeNull()
-  expect(await createIssue({ projectId: "missing", input: { title: "Missing" } })).toBeNull()
+  expect(
+    await createIssue({ projectId: "missing", input: { title: "Missing" } }),
+  ).toBeNull()
 })
 
 const statuses: IssueStatus[] = ["todo", "in_progress", "done"]
-const allowed = ["todo/in_progress", "in_progress/done", "in_progress/todo", "done/in_progress"]
+const allowed = [
+  "todo/in_progress",
+  "in_progress/done",
+  "in_progress/todo",
+  "done/in_progress",
+]
 test.each(statuses.flatMap((from) => statuses.map((to) => ({ from, to }))))(
   "validates $from → $to",
   async ({ from, to }) => {
@@ -46,15 +69,24 @@ test.each(statuses.flatMap((from) => statuses.map((to) => ({ from, to }))))(
       input: { revision: 0, status: to },
     })
     const valid = allowed.includes(from + "/" + to)
-    const expected = { status: valid ? to : from, revision: valid ? 1 : 0, assignee: null }
+    const expected = {
+      status: valid ? to : from,
+      revision: valid ? 1 : 0,
+      assignee: null,
+    }
     const updated = expect.objectContaining(expected)
     expect(saved).toEqual(valid ? updated : "conflict")
-    expect(await database().issue.findUnique({ where: { id: issue.id } })).toMatchObject(expected)
+    expect(
+      await database().issue.findUnique({ where: { id: issue.id } }),
+    ).toMatchObject(expected)
   },
 )
 
 test("scopes assignment and permits one writer per revision", async () => {
-  const issue = await createIssue({ projectId, input: { title: "Assignment", assignee: "Ada" } })
+  const issue = await createIssue({
+    projectId,
+    input: { title: "Assignment", assignee: "Ada" },
+  })
   expect(issue).toMatchObject({ revision: 0, status: "todo" })
   const issueId = issue!.id
   const change = { projectId, issueId, input: { revision: 0, assignee: "Jo" } }
@@ -69,7 +101,11 @@ test("scopes assignment and permits one writer per revision", async () => {
     status: "todo",
   })
   expect(
-    await updateIssue({ projectId, issueId, input: { revision: 1, assignee: null } }),
+    await updateIssue({
+      projectId,
+      issueId,
+      input: { revision: 1, assignee: null },
+    }),
   ).toMatchObject({ revision: 2, assignee: null })
   expect(await listIssues({ projectId: "other" })).toEqual([])
 })
@@ -77,7 +113,14 @@ test("scopes assignment and permits one writer per revision", async () => {
 test("orders tied creation times by descending ID within the project", async () => {
   const createdAt = new Date(0)
   await database().issue.createMany({
-    data: ["a", "b"].map((id) => ({ projectId: "other", id, createdAt, title: "Repeated title" })),
+    data: ["a", "b"].map((id) => ({
+      projectId: "other",
+      id,
+      createdAt,
+      title: "Repeated title",
+    })),
   })
-  expect((await listIssues({ projectId: "other" }))?.map((issue) => issue.id)).toEqual(["b", "a"])
+  expect(
+    (await listIssues({ projectId: "other" }))?.map((issue) => issue.id),
+  ).toEqual(["b", "a"])
 })

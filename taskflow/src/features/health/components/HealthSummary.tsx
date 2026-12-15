@@ -23,7 +23,9 @@ export function HealthSummary({ latest }: LatestCheckProps) {
           <h2 className="text-lg font-semibold tracking-tight sm:text-xl">
             <output data-state={state}>{summaries[state]}</output>
           </h2>
-          <p className="mt-1 text-sm">Last checked at {formatTime(latest.time)}</p>
+          <p className="mt-1 text-sm">
+            Last checked at {formatTime(latest.time)}
+          </p>
         </div>
       </div>
       <div className="flex items-baseline gap-2 pl-16 sm:block sm:pl-0 sm:text-right">

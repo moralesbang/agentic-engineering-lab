@@ -6,7 +6,11 @@ export const transitions = {
 
 export type IssueStatus = keyof typeof transitions
 
-export type CreateIssue = { title: string; description?: string | null; assignee?: string | null }
+export type CreateIssue = {
+  title: string
+  description?: string | null
+  assignee?: string | null
+}
 export type UpdateIssue = { revision: number } & (
   | { assignee: string | null; status?: never }
   | { status: IssueStatus; assignee?: never }

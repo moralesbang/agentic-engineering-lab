@@ -6,7 +6,9 @@ import { IssueRow } from "./IssueRow"
 import type { ProjectProps } from "./issues.props"
 
 export function Issues({ projectId }: ProjectProps) {
-  const { data, isFetching, isPending, isError, missing, refetch } = useIssues({ projectId })
+  const { data, isFetching, isPending, isError, missing, refetch } = useIssues({
+    projectId,
+  })
   return (
     <>
       {isError && (

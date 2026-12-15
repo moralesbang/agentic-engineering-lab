@@ -8,7 +8,7 @@ export function IssueRow({ issue }: IssueRowProps) {
   const [draft, setDraft] = useState<string | null>(null)
   const save = useSaveIssue({ projectId: issue.projectId })
   const value = draft ?? issue.assignee ?? ""
-  function saveAssignee(assignee: string | null) {
+  const saveAssignee = (assignee: string | null) => {
     save.mutate(
       { issueId: issue.id, input: { assignee, revision: issue.revision } },
       { onSuccess: () => setDraft(null) },
@@ -23,10 +23,15 @@ export function IssueRow({ issue }: IssueRowProps) {
         </span>
       </div>
       {issue.description && (
-        <p className="mt-2 wrap-anywhere whitespace-pre-wrap">{issue.description}</p>
+        <p className="mt-2 wrap-anywhere whitespace-pre-wrap">
+          {issue.description}
+        </p>
       )}
       <p className="my-3 text-sm text-slate-600">
-        Assigned to <strong data-testid="saved-assignee">{issue.assignee ?? "Nobody"}</strong>
+        Assigned to{" "}
+        <strong data-testid="saved-assignee">
+          {issue.assignee ?? "Nobody"}
+        </strong>
       </p>
       <fieldset disabled={save.isPending} className="space-y-3">
         <label>

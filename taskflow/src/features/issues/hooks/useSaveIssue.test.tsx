@@ -27,7 +27,9 @@ test("a late read cannot replace a saved revision or invalidate another project'
   client.setQueryData(other, [])
   const pending = Promise.withResolvers<Issue[]>()
   const read = vi.fn<() => Promise<Issue[]>>().mockReturnValue(pending.promise)
-  const oldRead = client.fetchQuery({ queryKey: key, queryFn: read }).catch(() => undefined)
+  const oldRead = client
+    .fetchQuery({ queryKey: key, queryFn: read })
+    .catch(() => undefined)
   let mutate!: ReturnType<typeof useSaveIssue>["mutateAsync"]
   function Probe() {
     mutate = useSaveIssue({ projectId }).mutateAsync

@@ -1,6 +1,8 @@
 import type { ComponentProps } from "react"
 
-export function Skeleton({ className }: Pick<ComponentProps<"span">, "className">) {
+export function Skeleton({
+  className,
+}: Pick<ComponentProps<"span">, "className">) {
   return (
     <span
       aria-hidden="true"

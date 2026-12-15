@@ -22,7 +22,9 @@ function componentModule(context) {
               init?.type === "ArrowFunctionExpression" ||
               init?.type === "FunctionExpression" ||
               (init?.type === "CallExpression" &&
-                ["memo", "forwardRef"].includes(init.callee.name ?? init.callee.property?.name))
+                ["memo", "forwardRef"].includes(
+                  init.callee.name ?? init.callee.property?.name,
+                ))
             ) {
               checkName(item.id)
             } else {
@@ -34,15 +36,25 @@ function componentModule(context) {
           }
         }
         if (node.type === "ClassDeclaration") {
-          context.report({ node, message: "Move helper classes to a separate .ts file." })
+          context.report({
+            node,
+            message: "Move helper classes to a separate .ts file.",
+          })
         }
       }
     },
-    "TSTypeAliasDeclaration, TSInterfaceDeclaration, TSEnumDeclaration, TSTypeLiteral"(node) {
-      if (node.type === "TSTypeLiteral" && node.parent.type === "TSTypeAliasDeclaration") return
+    "TSTypeAliasDeclaration, TSInterfaceDeclaration, TSEnumDeclaration, TSTypeLiteral"(
+      node,
+    ) {
+      if (
+        node.type === "TSTypeLiteral" &&
+        node.parent.type === "TSTypeAliasDeclaration"
+      )
+        return
       context.report({
         node,
-        message: "Define component types in a separate .ts file and import them.",
+        message:
+          "Define component types in a separate .ts file and import them.",
       })
     },
   }
@@ -53,7 +65,8 @@ function noSpinner(context) {
     if (/\banimate-spin\b/.test(node.value?.raw ?? node.value)) {
       context.report({
         node,
-        message: "Use a skeleton for pending content and keep refresh controls stable.",
+        message:
+          "Use a skeleton for pending content and keep refresh controls stable.",
       })
     }
   }

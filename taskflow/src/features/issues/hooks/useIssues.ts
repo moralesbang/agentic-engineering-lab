@@ -11,6 +11,7 @@ export function useIssues({ projectId }: { projectId: string }) {
   })
   return {
     ...query,
-    missing: query.error instanceof IssueRequestError && query.error.status === 404,
+    missing:
+      query.error instanceof IssueRequestError && query.error.status === 404,
   }
 }
