@@ -12,3 +12,22 @@ body {
   background-size: 13px 13px;
   mask-image: radial-gradient(ellipse, black 28%, transparent 70%);
 }
+
+@layer components {
+  .issue-panel {
+    @apply rounded-xl border border-slate-200 bg-white p-5;
+  }
+  .issue-panel label {
+    @apply block text-sm font-medium;
+  }
+  .issue-panel input,
+  .issue-panel textarea {
+    @apply mt-1 block w-full rounded-md border border-slate-300 px-3 py-2;
+  }
+  .issue-panel button {
+    @apply cursor-pointer rounded-md border border-slate-300 px-3 py-2 text-sm font-medium disabled:cursor-default disabled:opacity-50;
+  }
+  .issue-panel [role="alert"] {
+    @apply mt-3 text-sm text-red-700;
+  }
+}

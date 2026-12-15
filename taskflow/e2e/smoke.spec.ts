@@ -125,3 +125,104 @@ test("keeps the saved project visible when the list refresh fails", async ({ pag
   await expect(item.locator("time")).toHaveAttribute("datetime", project.createdAt)
   await expect(page.locator("#project-name")).toHaveValue("")
 })
+
+test("assigns, moves and reopens an issue in its own project", async ({ page, request }) => {
+  const names = ["Workflow " + crypto.randomUUID(), "Empty " + crypto.randomUUID()]
+  for (const name of names)
+    expect((await request.post("/api/projects", { data: { name } })).status()).toBe(201)
+  await page.goto("/")
+  await page.getByRole("link", { name: names[0], exact: true }).click()
+  const form = page.getByRole("form")
+  await expect(form.getByRole("textbox")).toHaveCount(3)
+  for (const field of await form.getByRole("textbox").all())
+    await expect(field).toHaveAccessibleName(/\S/)
+  const title = page.locator("#issue-title")
+  await title.fill("Review navigation")
+  await form.getByRole("button").click()
+  const row = page.getByRole("listitem").filter({ hasText: "Review navigation" })
+  await expect(row).toHaveAttribute("data-status", "todo")
+  await expect(title).toHaveValue("")
+  const assignee = row.getByRole("textbox")
+  await expect(assignee).toHaveAccessibleName(/\S/)
+  await expect(assignee).toHaveValue("")
+  for (const name of ["Ada", "Jo"]) {
+    await assignee.fill(name)
+    await row.getByTestId("save-assignment").click()
+    await expect(row.getByTestId("saved-assignee")).toHaveText(name)
+  }
+  for (const status of ["in_progress", "done", "in_progress"]) {
+    const action = row.locator(`button[data-target="${status}"]`)
+    await expect(action).toHaveAccessibleName(/\S/)
+    await action.click()
+    await expect(row).toHaveAttribute("data-status", status)
+  }
+  await row.getByTestId("clear-assignment").click()
+  await expect(assignee).toHaveValue("")
+  await page.reload()
+  await expect(row).toHaveAttribute("data-status", "in_progress")
+  await expect(assignee).toHaveValue("")
+  await page.getByTestId("back-to-projects").click()
+  await page.getByRole("link", { name: names[1], exact: true }).click()
+  await expect(page.getByTestId("empty-issues")).toBeVisible()
+  await expect(row).toHaveCount(0)
+})
+
+test("retains issue drafts and refreshes a stale revision before retry", async ({ page }) => {
+  const path = "/api/projects/review/issues"
+  const issue = {
+    id: "issue",
+    projectId: "review",
+    title: "Review",
+    description: null,
+    assignee: null as string | null,
+    status: "todo",
+    revision: 0,
+    createdAt: new Date().toISOString(),
+  }
+  const initial = Promise.withResolvers<void>()
+  const refresh = Promise.withResolvers<void>()
+  let missing = true
+  await page.route(path, async (route) => {
+    if (route.request().method() === "POST") return route.fulfill({ status: 503, json: {} })
+    await initial.promise
+    if (issue.revision === 1) await refresh.promise
+    return missing ? route.fulfill({ status: 404, json: {} }) : route.fulfill({ json: [issue] })
+  })
+  await page.route(path + "/issue", (route) => {
+    const patch = route.request().postDataJSON()
+    if (patch.revision === 0) {
+      Object.assign(issue, { revision: 1, assignee: "Jo", status: "in_progress" })
+      return route.fulfill({ status: 409, json: {} })
+    }
+    expect(patch).toEqual({ revision: 1, assignee: "Draft" })
+    Object.assign(issue, { revision: 2, assignee: "Draft" })
+    return route.fulfill({ json: issue })
+  })
+  await page.goto("/projects/review/issues")
+  const region = page.getByRole("region")
+  await expect(region).toHaveAttribute("aria-busy", "true")
+  await expect(region.locator("[aria-hidden=true]").first()).toBeVisible()
+  initial.resolve()
+  await expect(page.getByRole("alert")).toBeVisible()
+  await expect(page.getByTestId("empty-issues")).toHaveCount(0)
+  missing = false
+  await page.getByRole("alert").getByRole("button").click()
+  const form = page.getByRole("form")
+  await page.locator("#issue-title").fill("Draft title")
+  await form.getByRole("button").click()
+  await expect(form.getByRole("alert")).toBeVisible()
+  await expect(page.locator("#issue-title")).toHaveValue("Draft title")
+  const row = region.getByRole("listitem")
+  await row.getByRole("textbox").fill("Draft")
+  await row.getByTestId("save-assignment").click()
+  await expect(region).toHaveAttribute("aria-busy", "true")
+  await expect(row.getByRole("textbox")).toBeDisabled()
+  await expect(row).toHaveAttribute("data-status", "todo")
+  refresh.resolve()
+  await expect(row.getByRole("alert")).toBeVisible()
+  await expect(row.getByTestId("saved-assignee")).toHaveText("Jo")
+  await expect(row).toHaveAttribute("data-status", "in_progress")
+  await expect(row.getByRole("textbox")).toHaveValue("Draft")
+  await row.getByTestId("save-assignment").click()
+  await expect(row.getByTestId("saved-assignee")).toHaveText("Draft")
+})

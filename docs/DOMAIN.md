@@ -3,7 +3,7 @@
 ## Workspace and projects
 
 The **workspace** is the local Projects view. There is no persisted workspace
-or user identity. **Project** is the only model in the
+or user identity. Each project owns its issues in the
 [Prisma schema](../taskflow/prisma/schema.prisma).
 
 | Field | Meaning |
@@ -23,6 +23,23 @@ before inserting. A unique index handles concurrent inserts of new names.
 
 An empty project table is healthy. A successful check proves the table can be
 read. It says nothing about write access or whether any projects exist.
+
+## Issues
+
+Each issue has a generated string ID, a required project ID, and a nonblank trimmed title.
+Repeated titles are allowed. Description and assignee are optional, trimmed strings. Blanks
+are stored as null and casing is preserved. The assignee is a locally entered display name.
+The creation timestamp is exposed as an ISO string. Lists sort by creation time and then ID,
+both descending.
+
+| Current status | Allowed next status |
+| --- | --- |
+| To do (`todo`, initial) | In progress |
+| In progress (`in_progress`) | Done or To do |
+| Done (`done`) | In progress |
+
+Revision starts at zero. Each successful assignment or transition increments it once.
+Either change can be made independently. Unassigned issues follow the same lifecycle.
 
 ## Health checks
 

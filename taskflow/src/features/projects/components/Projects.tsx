@@ -1,4 +1,4 @@
-import { ClientOnly } from "@tanstack/react-router"
+import { ClientOnly, Link } from "@tanstack/react-router"
 import { Folder } from "lucide-react"
 import { useProjects } from "../hooks/useProjects"
 import { formatDate } from "../../../shared/utils/date.utils"
@@ -34,7 +34,15 @@ export function Projects() {
                 <Folder size={20} />
               </span>
               <div>
-                <h2 className="font-semibold wrap-anywhere">{project.name}</h2>
+                <h2 className="font-semibold wrap-anywhere">
+                  <Link
+                    className="text-indigo-700 hover:underline"
+                    to="/projects/$projectId/issues"
+                    params={{ projectId: project.id }}
+                  >
+                    {project.name}
+                  </Link>
+                </h2>
                 {project.description && (
                   <p className="my-1 text-sm wrap-anywhere whitespace-pre-wrap text-slate-600">
                     {project.description}

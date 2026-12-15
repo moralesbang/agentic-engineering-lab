@@ -46,6 +46,24 @@ pages and HTTP handlers. SQLite stores data in a local file. See
    name clears that feedback. Other errors include invalid input (400),
    unsupported media type (415) and database failures (503).
 
+## How project issues are saved
+
+Workspace project links open `/projects/{projectId}/issues`. The issues page uses
+[feature hooks](../taskflow/src/features/issues/hooks/) to read and write the project's
+list under `queryKeys.issues.list({ projectId })` (`["issues", projectId]`).
+
+| Endpoint | Behavior |
+| --- | --- |
+| GET /api/projects/{projectId}/issues | Return the ordered list, including an empty array for an existing project |
+| POST /api/projects/{projectId}/issues | Create an issue and return the saved row with 201 |
+| PATCH /api/projects/{projectId}/issues/{issueId} | Change assignee or status at the supplied revision and return the saved row |
+
+Routes inject the [issue repository](../taskflow/src/server/issues/issues.repository.server.ts)
+into the handlers. Updates check the stored status and match both IDs and the expected revision
+in the write. A stale revision or unavailable transition yields 409. The client refreshes the
+project list so the user can review the current issue before retrying. After a successful write,
+the hook cancels older reads, reconciles the saved row by ID, and invalidates that project's list.
+
 ## How a health check works
 
 1. The [workspace status](../taskflow/src/features/health/components/DatabaseStatus.tsx)
