@@ -93,6 +93,9 @@ They cannot determine the purpose of every function, animation or string.
 
 ## Verify a change
 
+Follow the [testing guide](TESTING.md) to choose coverage and reproduce defects
+before fixing them.
+
 Run `bun run ci` from the repository root or from `taskflow/`. The
 [TaskFlow CI workflow](../.github/workflows/taskflow.yml) runs the same command
 on pushes to `main` and pull requests targeting it. It installs the locked app

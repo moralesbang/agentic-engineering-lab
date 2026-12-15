@@ -8,6 +8,7 @@ Read the guides relevant to the task.
 - [Product](docs/PRODUCT.md) distinguishes working features from future plans.
 - [Architecture](docs/ARCHITECTURE.md) maps routes, UI, server code and persistence.
 - [Engineering](docs/ENGINEERING.md) covers setup, generated files and verification.
+- [Testing](docs/TESTING.md) covers regression tests, E2E isolation and flaky failures.
 - [Security](docs/SECURITY.md) covers network exposure, local data and error handling.
 - [Domain](docs/DOMAIN.md) defines project fields and health states.
 - [ADR 0001](docs/adr/0001-architecture.md) explains the local modular monolith.

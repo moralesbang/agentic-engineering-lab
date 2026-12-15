@@ -77,6 +77,18 @@ the approver, target environment and exact revision or artifact in the release r
 Approval applies only to that release and target. Automated checks alone MUST NOT trigger
 a production deployment.
 
+### X. Prevent regressions
+
+Changes MUST preserve accepted behavior unless the specification explicitly revises it.
+For every confirmed defect, developers MUST reproduce the failure in an automated test
+before implementing the fix and retain the passing test afterward. Critical user journeys
+MUST have end-to-end coverage.
+
+Tests MUST be deterministic, isolated and independent of execution order. All regression
+tests MUST run and pass in CI before merge. Contributors MUST NOT disable tests or weaken
+assertions to obtain a passing build. These rules keep past failures reproducible and
+protect existing workflows as features evolve.
+
 ## Local Security Boundaries
 
 TaskFlow currently has no sign-in or authorization checks. Development and production
@@ -117,4 +129,4 @@ Use semantic versioning. Increment MAJOR for incompatible changes or removal of 
 principle, MINOR for new principles or materially expanded guidance, and PATCH for
 clarifications that leave obligations unchanged.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-15
+**Version**: 1.1.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-15
