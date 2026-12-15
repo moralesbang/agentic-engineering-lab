@@ -71,28 +71,30 @@ test("creates projects, preserves them on reload and rejects duplicate names", a
   await page.goto("/")
   const input = page.locator("#project-name")
   const description = page.locator("#project-description")
-  const submit = page.getByTestId("project-form").getByRole("button")
+  const form = page.getByTestId("project-form")
+  const submit = form.getByRole("button")
+  const error = form.getByRole("alert")
   for (const control of [input, description, submit])
     await expect(control).toHaveAccessibleName(/\S/)
   await input.fill("   ")
-  await submit.click()
-  await expect(page.getByRole("alert")).toHaveAttribute(
-    "data-error",
-    "required",
-  )
+  await input.press("Enter")
+  await expect(error).toHaveAttribute("data-error", "required")
+  await expect(input).toHaveAccessibleDescription(/\S/)
+  await expect(input).toHaveAttribute("aria-invalid", "true")
+  await input.fill("  ")
+  await expect(error).toHaveCount(0)
+  await expect(input).toHaveAttribute("aria-invalid", "false")
   await input.fill("  " + name + "  ")
   await description.fill("A new project")
-  await submit.click()
+  await input.press("Enter")
   const items = page.getByRole("listitem")
   await expect(items.first()).toContainText(name)
   await expect(input).toHaveValue("")
   await expect(description).toHaveValue("")
   await input.fill("  " + name.toUpperCase() + " ")
   await submit.click()
-  await expect(page.getByRole("alert")).toHaveAttribute(
-    "data-error",
-    "duplicate",
-  )
+  await expect(error).toHaveAttribute("data-error", "duplicate")
+  await expect(input).toHaveAccessibleDescription(/\S/)
   await expect(input).toHaveValue("  " + name.toUpperCase() + " ")
   await input.fill(name + " follow-up")
   await expect(input).toHaveAttribute("aria-invalid", "false")
@@ -109,17 +111,28 @@ test("creates projects, preserves them on reload and rejects duplicate names", a
 test("keeps the draft when saving fails and lets the user retry loading", async ({
   page,
 }) => {
-  await page.route("**/api/projects", (route) =>
-    route.fulfill({ status: 503, json: {} }),
-  )
+  const save = Promise.withResolvers<void>()
+  await page.route("**/api/projects", async (route) => {
+    if (route.request().method() === "POST") await save.promise
+    return route.fulfill({ status: 503, json: {} })
+  })
   await page.goto("/")
   await expect(page.getByTestId("empty-projects")).toHaveCount(0)
-  await page.locator("#project-name").fill("Draft")
-  await page.getByTestId("project-form").getByRole("button").click()
-  await expect(
-    page.getByTestId("project-form").getByRole("alert"),
-  ).toBeVisible()
-  await expect(page.locator("#project-name")).toHaveValue("Draft")
+  const form = page.getByTestId("project-form")
+  const input = page.locator("#project-name")
+  const description = page.locator("#project-description")
+  const submit = form.getByRole("button")
+  await input.fill("Draft")
+  await description.fill("Draft description")
+  await submit.click()
+  await expect(form).toHaveAttribute("aria-busy", "true")
+  for (const control of [input, description, submit])
+    await expect(control).toBeDisabled()
+  save.resolve()
+  await expect(form.getByRole("alert")).toBeVisible()
+  await expect(input).toHaveValue("Draft")
+  await expect(description).toHaveValue("Draft description")
+  await expect(submit).toBeEnabled()
   await page.route("**/api/projects", (route) => route.fulfill({ json: [] }))
   await page.getByTestId("projects-load-error").getByRole("button").click()
   await expect(page.getByTestId("empty-projects")).toBeVisible()
@@ -178,16 +191,35 @@ test("assigns, moves and reopens an issue in its own project", async ({
   for (const field of await form.getByRole("textbox").all())
     await expect(field).toHaveAccessibleName(/\S/)
   const title = page.locator("#issue-title")
+  const description = page.locator("#issue-description")
+  const createAssignee = page.locator("#issue-assignee")
+  const submit = form.getByRole("button")
+  const issuePosts: string[] = []
+  page.on("request", (request) => {
+    if (request.method() === "POST" && request.url().endsWith("/issues"))
+      issuePosts.push(request.url())
+  })
+  await expect(submit).toHaveAccessibleName(/\S/)
+  await expect(submit).toBeDisabled()
+  await title.fill("   ")
+  await expect(submit).toBeDisabled()
+  await form.evaluate((element: HTMLFormElement) => element.requestSubmit())
   await title.fill("Review navigation")
-  await form.getByRole("button").click()
+  await description.fill("Review the workspace links")
+  await createAssignee.fill("Sam")
+  await title.press("Enter")
   const row = page
     .getByRole("listitem")
     .filter({ hasText: "Review navigation" })
   await expect(row).toHaveAttribute("data-status", "todo")
-  await expect(title).toHaveValue("")
+  for (const field of [title, description, createAssignee])
+    await expect(field).toHaveValue("")
+  await expect(submit).toBeDisabled()
+  expect(issuePosts).toHaveLength(1)
+  await expect(row).toContainText("Review the workspace links")
   const assignee = row.getByRole("textbox")
   await expect(assignee).toHaveAccessibleName(/\S/)
-  await expect(assignee).toHaveValue("")
+  await expect(assignee).toHaveValue("Sam")
   for (const name of ["Ada", "Jo"]) {
     await assignee.fill(name)
     await row.getByTestId("save-assignment").click()
@@ -225,11 +257,14 @@ test("retains issue drafts and refreshes a stale revision before retry", async (
     createdAt: new Date().toISOString(),
   }
   const initial = Promise.withResolvers<void>()
+  const create = Promise.withResolvers<void>()
   const refresh = Promise.withResolvers<void>()
   let missing = true
   await page.route(path, async (route) => {
-    if (route.request().method() === "POST")
+    if (route.request().method() === "POST") {
+      await create.promise
       return route.fulfill({ status: 503, json: {} })
+    }
     await initial.promise
     if (issue.revision === 1) await refresh.promise
     return missing
@@ -260,10 +295,24 @@ test("retains issue drafts and refreshes a stale revision before retry", async (
   missing = false
   await page.getByRole("alert").getByRole("button").click()
   const form = page.getByRole("form")
-  await page.locator("#issue-title").fill("Draft title")
-  await form.getByRole("button").click()
+  const draft = [
+    { id: "#issue-title", value: "Draft title" },
+    { id: "#issue-description", value: "Draft description" },
+    { id: "#issue-assignee", value: "Draft assignee" },
+  ]
+  for (const { id, value } of draft) await form.locator(id).fill(value)
+  const submit = form.getByRole("button")
+  await submit.click()
+  await expect(form).toHaveAttribute("aria-busy", "true")
+  for (const { id } of draft) await expect(form.locator(id)).toBeDisabled()
+  await expect(submit).toBeDisabled()
+  create.resolve()
   await expect(form.getByRole("alert")).toBeVisible()
-  await expect(page.locator("#issue-title")).toHaveValue("Draft title")
+  for (const { id, value } of draft) {
+    await expect(form.locator(id)).toHaveValue(value)
+    await expect(form.locator(id)).toBeEditable()
+  }
+  await expect(submit).toBeEnabled()
   const row = region.getByRole("listitem")
   await row.getByRole("textbox").fill("Draft")
   await row.getByTestId("save-assignment").click()

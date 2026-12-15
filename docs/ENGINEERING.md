@@ -9,6 +9,10 @@ Check [database selection](SECURITY.md) before running setup against existing da
 
 Run the remaining commands from `taskflow/`. Start development with
 `bun run dev` and open [the workspace](http://127.0.0.1:3000).
+Click the TanStack launcher in the bottom-right corner to open Query Devtools.
+The Queries tab shows `["projects"]` in the workspace and
+`["issues", projectId]` after opening a project's Issues page. The launcher
+is available only in development. [TanStack Query Devtools guide](https://tanstack.com/query/v5/docs/framework/react/devtools)
 
 ## Make a change
 
@@ -39,7 +43,15 @@ They cannot determine the purpose of every function, animation or string.
 ### Organize a view
 
 - Keep multi-step handlers like [`handleSubmit`](../taskflow/src/features/projects/components/ProjectForm.tsx)
-  in the component and define them as arrow functions. The form owns validation and field resets.
+  in the component and define them as arrow functions.
+- Follow [ProjectForm](../taskflow/src/features/projects/components/ProjectForm.tsx)
+  for create forms. Use TanStack Form's `useForm` with empty-string defaults and
+  bind inputs through `form.Field`. Keep the native form and delegate its submit
+  event to `form.handleSubmit()` after checking whether a save is pending.
+  Validate the trimmed name on submit and associate feedback with its input.
+  Call `form.reset()` from the mutation's success callback so a failed request
+  leaves the draft editable. Read pending state and server errors from the
+  feature's mutation hook. [TanStack Form validation guide](https://tanstack.com/form/latest/docs/framework/react/guides/validation)
 - Compose independent features in [pages](../taskflow/src/pages/).
   Inside each feature, keep props and labels beside the components.
   Put custom hooks in its `hooks/` directory and HTTP clients, models and

@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
 import {
   createRootRoute,
   HeadContent,
@@ -30,6 +31,7 @@ function Root() {
       <body>
         <QueryClientProvider client={client}>
           <Outlet />
+          {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />}
         </QueryClientProvider>
         <Scripts />
       </body>

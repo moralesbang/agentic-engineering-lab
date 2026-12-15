@@ -1,15 +1,22 @@
+import { useForm } from "@tanstack/react-form"
 import { Plus } from "lucide-react"
-import { useState, type SubmitEvent } from "react"
+import type { SubmitEvent } from "react"
 import { useCreateProject } from "../hooks/useCreateProject"
 
 export function ProjectForm() {
-  const [name, setName] = useState("")
-  const [description, setDescription] = useState("")
-  const [invalid, setInvalid] = useState(false)
   const creation = useCreateProject({
     onCreate: () => {
-      setName("")
-      setDescription("")
+      form.reset()
+    },
+  })
+  const form = useForm({
+    defaultValues: { name: "", description: "" },
+    onSubmit: ({ value }) => {
+      if (creation.isPending) return
+      creation.mutate({
+        name: value.name.trim(),
+        description: value.description,
+      })
     },
   })
   const duplicate = creation.isDuplicateName
@@ -17,12 +24,7 @@ export function ProjectForm() {
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (creation.isPending) return
-    const trimmedName = name.trim()
-    if (!trimmedName) {
-      setInvalid(true)
-      return
-    }
-    creation.mutate({ name: trimmedName, description })
+    void form.handleSubmit()
   }
 
   return (
@@ -36,44 +38,62 @@ export function ProjectForm() {
         Project name
       </label>
 
-      <input
-        id="project-name"
-        required
-        value={name}
-        disabled={creation.isPending}
-        aria-invalid={invalid || duplicate}
-        aria-describedby={invalid || duplicate ? "name-error" : undefined}
-        onChange={(event) => {
-          setName(event.target.value)
-          setInvalid(false)
-          creation.reset()
+      <form.Field
+        name="name"
+        validators={{
+          onSubmit: ({ value }) =>
+            value.trim() ? undefined : "Enter a project name.",
         }}
-        className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 outline-indigo-600"
-      />
-      {(invalid || duplicate) && (
-        <p
-          id="name-error"
-          data-error={duplicate ? "duplicate" : "required"}
-          role="alert"
-          className="text-sm text-red-700"
-        >
-          {duplicate
+      >
+        {(field) => {
+          const error = duplicate
             ? "A project with this name already exists."
-            : "Enter a project name."}
-        </p>
-      )}
+            : field.state.meta.errorMap.onSubmit
+          return (
+            <>
+              <input
+                id="project-name"
+                required
+                value={field.state.value}
+                disabled={creation.isPending}
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? "name-error" : undefined}
+                onChange={(event) => {
+                  field.handleChange(event.target.value)
+                  creation.reset()
+                }}
+                className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 outline-indigo-600"
+              />
+              {error && (
+                <p
+                  id="name-error"
+                  data-error={duplicate ? "duplicate" : "required"}
+                  role="alert"
+                  className="text-sm text-red-700"
+                >
+                  {error}
+                </p>
+              )}
+            </>
+          )
+        }}
+      </form.Field>
       <label htmlFor="project-description" className="text-sm font-medium">
         Description{" "}
         <span className="font-normal text-slate-500">(optional)</span>
       </label>
-      <textarea
-        id="project-description"
-        rows={2}
-        value={description}
-        disabled={creation.isPending}
-        onChange={(event) => setDescription(event.target.value)}
-        className="min-w-0 resize-y rounded-lg border border-slate-300 px-3 py-2 outline-indigo-600"
-      />
+      <form.Field name="description">
+        {(field) => (
+          <textarea
+            id="project-description"
+            rows={2}
+            value={field.state.value}
+            disabled={creation.isPending}
+            onChange={(event) => field.handleChange(event.target.value)}
+            className="min-w-0 resize-y rounded-lg border border-slate-300 px-3 py-2 outline-indigo-600"
+          />
+        )}
+      </form.Field>
       <button
         type="submit"
         disabled={creation.isPending}
