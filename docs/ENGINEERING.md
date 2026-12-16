@@ -106,14 +106,14 @@ dependencies and Chromium on a fresh Linux runner.
 | `bun run test` | Vitest unit and component tests |
 | `bun run build` | Prisma generation, route generation and production build |
 | `bun run check` | Type-aware Oxlint, Oxfmt and TypeScript. Warnings fail lint. |
-| `bun run test:e2e` | Playwright smoke tests with a dedicated server and SQLite file |
+| `bun run test:e2e` | Playwright smoke and acceptance tests with disposable SQLite |
 
 Build before the first check on a fresh checkout. Install Chromium once with
 `bunx playwright install chromium`. Run `bun run ci` for the full sequence
 of build, check, unit tests and browser tests. [Playwright](../taskflow/playwright.config.ts)
-needs port 4173 free and runs setup against `smoke.db`. The test server bypasses
+needs port 4173 free and runs setup against a temporary `smoke.db`. The test server bypasses
 Vite’s development command lock so the local workspace can stay open on port
-3000. Creation tests use unique names and leave rows in the test database.
+3000. Rows persist within a run. Playwright removes the temporary directory on exit.
 After changing server integration, verify the production build with a disposable
 database as well. Check that a POST to `/api/projects` returns 201, a duplicate
 returns 409 and GET lists the saved project.
