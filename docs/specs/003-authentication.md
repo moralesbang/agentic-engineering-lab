@@ -33,7 +33,10 @@ magic links and other sign-in methods.
 ## Product decisions for review
 
 The following defaults define the expected behavior throughout this draft.
-The time limits, credential rules and request budgets are proposals.
+On 2026-12-16 the product owner [approved the session limits, password length
+and four attempt budgets](../../specs/001-authentication-authorization/spec.md#assumptions)
+and accepted the risk of permanent anonymous access loss after 365 days of
+inactivity. The remaining credential rules are still proposals.
 
 | ID | Proposed decision |
 | --- | --- |
@@ -48,7 +51,7 @@ The time limits, credential rules and request budgets are proposals.
 | D-09 | Exclude password recovery and credential changes from this release. Disclose the recovery limitation before linking. |
 | D-10 | Only the owner can access projects. Issues inherit ownership. Project names are unique within a workspace. Assignee labels grant no access. |
 | D-11 | Require the local operator to explicitly assign existing projects and their issues to a designated owner before making those records accessible. |
-| D-12 | Apply the session and abuse limits below. Review anonymous expiry in particular because it can cause permanent loss of access. |
+| D-12 | Apply the approved session and abuse limits below. Expiry of the only anonymous credential permanently ends access to the workspace. |
 
 ## Policy details
 
@@ -76,7 +79,7 @@ request above a budget receives HTTP 429 with a Retry-After value in seconds.
 Rejected requests do not extend the window. Allow requests again when all
 applicable budgets have capacity.
 
-| Operation | Proposed budget | Scope |
+| Operation | Approved budget | Scope |
 | --- | --- | --- |
 | Create anonymous identity | 20 per hour | Source IP |
 | Link credentials | 5 per 15 minutes | Anonymous user |
