@@ -55,7 +55,12 @@ Install Chromium with `bunx playwright install chromium` before the first browse
 | `bun run test src/server/issues/issues.repository.test.ts` | Check issue persistence |
 | `bun run test:e2e --grep "stale revision"` | Exercise conflict recovery |
 | `bun run test:e2e` | Run all browser and API scenarios |
+| `bun run test:summary` | Run both suites with live counts and a combined summary |
 | `bun run ci` | Run the full pre-merge verification |
+
+`bun run test:summary` runs Playwright even if Vitest fails. It exits with code 1
+if tests fail or a suite cannot finish. A partial total excludes missing results.
+Run the affected suite directly for individual failure details.
 
 If a failure is intermittent, save the failing assertion and trace. For example, run
 `bun run test:e2e --grep "stale revision" --repeat-each=5 --trace on` to investigate
