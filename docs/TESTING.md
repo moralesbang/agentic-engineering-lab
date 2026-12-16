@@ -38,8 +38,15 @@ check.
 - Use Playwright's per-test `page` and `request` fixtures. Create prerequisites through
   the API when setup is outside the journey. Exercise the action under test in the UI.
 - The [test server](../taskflow/playwright.config.ts) uses port 4173 and `smoke.db`.
-  Rows persist across runs. Give each test unique project names, scope assertions to
-  its own records and never depend on another test or an empty database.
+  Each run gets a temporary database. Rows persist between tests in that run.
+  Use unique records and scope assertions to the current test.
+- The [authentication fixture](../taskflow/e2e/auth.fixture.ts) clears attempt
+  counters before each acceptance test. Keep one worker because these tests also
+  inspect database snapshots and inject temporary failures. Use the page request
+  client for shared cookies and a separate profile for another user. Keep credentials
+  in memory and leave traces, screenshots and videos off for authentication tests.
+  See the [acceptance baseline](../specs/001-authentication-authorization/qa-results.md)
+  for the current failures and coverage gaps.
 - Use real requests for persistence checks. Intercept requests within a test to
   reproduce delays or errors. Remove the interception before testing real recovery.
 - Follow the [component checks](ENGINEERING.md#component-checks) for selectors.
@@ -62,7 +69,7 @@ Install Chromium with `bunx playwright install chromium` before the first browse
 if tests fail or a suite cannot finish. A partial total excludes missing results.
 Run the affected suite directly for individual failure details.
 
-If a failure is intermittent, save the failing assertion and trace. For example, run
+For intermittent failures, save a sanitized assertion. Trace only credential-free flows. For example, run
 `bun run test:e2e --grep "stale revision" --repeat-each=5 --trace on` to investigate
 conflict recovery. Compare isolated and full runs for shared data, timing assumptions
 and unhandled requests. Fix the cause, repeat the scenario and rerun the full suite.
