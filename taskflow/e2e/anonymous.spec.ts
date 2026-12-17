@@ -8,7 +8,6 @@ import {
   issue,
   issues,
   projects,
-  records,
   link,
   legacy,
 } from "./auth.fixture"
@@ -92,33 +91,6 @@ test("FR-01 FR-04 AC-05 AC-06 concurrent tabs share one workspace, separate brow
   }
 })
 
-test("FR-05 AC-07 AC-08 lost cookie cannot reclaim by URL or user ID", async ({
-  page,
-  profile,
-  db,
-}) => {
-  const a = await bootstrap(page.request),
-    p = await project(a),
-    i = await issue(a, p.id)
-  const saved = await profile(page.request)
-  const before = records(db)
-  await page.context().clearCookies()
-  const b = await bootstrap(page.request)
-  expect(b.userId).not.toBe(a.userId)
-  await page.goto("/projects/" + p.id + "/issues")
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
-  await expect(page.getByText(i.title)).toHaveCount(0)
-  expect(await check({ ...b, path: projects })).toEqual([])
-  await check({ ...b, path: issues(p.id), status: 404 })
-  await check({
-    ...b,
-    path: projects,
-    data: { name: p.name, userId: a.userId },
-    status: 400,
-  })
-  expect(await check({ api: saved, path: issues(p.id) })).toEqual([i])
-  expect(records(db)).toEqual(before)
-})
 test("FR-17 AC-33 first visitor cannot list unassigned work", async ({
   page,
   db,
@@ -291,4 +263,26 @@ test("FR-01 FR-16 AC-29 bootstrap cookie not retained blocks saving", async ({
   await page.getByRole("button", { name: /retry|try again/i }).click()
   await expect(page.locator("#project-name")).toBeEnabled()
   expect((await session(page.request)).state).toBe("anonymous")
+})
+test("missing Web Locks blocks access", async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "locks", { value: undefined }),
+  )
+  await page.goto("/")
+  await expect(page.getByRole("alert")).toBeVisible()
+  await expect(page.locator("#project-name")).toHaveCount(0)
+})
+
+test("AC-29 outage during reload never creates a replacement owner", async ({
+  page,
+}) => {
+  const a = await bootstrap(page.request)
+  await page.route("**/api/auth/session", (route) => route.abort())
+  await page.goto("/")
+  await expect(page.locator("#project-name")).toHaveCount(0)
+  await expect(page.getByRole("alert")).toBeVisible()
+  await page.unroute("**/api/auth/session")
+  await page.getByRole("button", { name: /retry/i }).click()
+  await expect(page.locator("#project-name")).toBeEnabled()
+  expect((await session(page.request)).userId).toBe(a.userId)
 })

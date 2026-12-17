@@ -4,47 +4,38 @@ import type {
   IssueStatus,
 } from "../../contracts/issues.contract"
 import { transitions } from "../../contracts/issues.contract"
-import { Prisma } from "../../generated/prisma/client"
-import { database } from "../db/client.server"
+import type { Caller } from "../auth/authorize.server"
 
-export async function listIssues({ projectId }: { projectId: string }) {
-  const project = await database().project.findUnique({
-    where: { id: projectId },
+export async function listIssues({
+  tx,
+  userId,
+  projectId,
+}: Caller & { projectId: string }) {
+  const project = await tx.project.findFirst({
+    where: { id: projectId, membership: { userId } },
     select: { issues: { orderBy: [{ createdAt: "desc" }, { id: "desc" }] } },
   })
   return project?.issues ?? null
 }
-
 export async function createIssue({
+  tx,
+  userId,
   projectId,
   input,
-}: {
-  projectId: string
-  input: CreateIssue
-}) {
-  try {
-    return await database().issue.create({ data: { projectId, ...input } })
-  } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2003"
-    )
-      return null
-    throw error
-  }
+}: Caller & { projectId: string; input: CreateIssue }) {
+  if (!(await tx.projectMembership.findFirst({ where: { projectId, userId } })))
+    return null
+  return tx.issue.create({ data: { projectId, ...input } })
 }
-
 export async function updateIssue({
+  tx,
+  userId,
   projectId,
   issueId,
   input,
-}: {
-  projectId: string
-  issueId: string
-  input: UpdateIssue
-}) {
-  const scope = { id: issueId, projectId }
-  const issue = await database().issue.findFirst({
+}: Caller & { projectId: string; issueId: string; input: UpdateIssue }) {
+  const scope = { id: issueId, projectId, project: { membership: { userId } } }
+  const issue = await tx.issue.findFirst({
     where: scope,
     select: { revision: true, status: true },
   })
@@ -56,9 +47,10 @@ export async function updateIssue({
   )
     return "conflict"
   const { revision, ...change } = input
-  const [saved] = await database().issue.updateManyAndReturn({
-    where: { ...scope, revision },
+  const [saved] = await tx.issue.updateManyAndReturn({
+    where: { ...scope, revision, status: issue.status },
     data: { ...change, revision: { increment: 1 } },
   })
-  return saved ?? "conflict"
+  if (saved) return saved
+  return (await tx.issue.count({ where: scope })) ? "conflict" : null
 }

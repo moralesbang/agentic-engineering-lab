@@ -1,5 +1,5 @@
-import { Prisma } from "../../generated/prisma/client"
-import { database } from "../db/client.server"
+import type { Caller } from "../auth/authorize.server"
+import { nameKeyFor } from "./name-key"
 
 const projectFields = {
   id: true,
@@ -7,39 +7,34 @@ const projectFields = {
   description: true,
   createdAt: true,
 }
-
-export function listProjects() {
-  return database().project.findMany({
+export function listProjects({ tx, userId }: Caller) {
+  return tx.project.findMany({
+    where: { membership: { userId } },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     select: projectFields,
   })
 }
 
-function nameKeyFor(name: string) {
-  return name.trim().normalize("NFC").toLowerCase()
-}
-
-export async function createProject(name: string, description: string | null) {
-  const nameKey = nameKeyFor(name)
-  // Older rows may have duplicate names. SQLite lower() only handles ASCII.
-  const legacy = await database().project.findMany({
-    where: { nameKey: null },
-    select: { name: true },
-  })
-  if (legacy.some((project) => nameKeyFor(project.name) === nameKey))
-    return null
-
-  try {
-    return await database().project.create({
-      data: { name, nameKey, description, createdAt: new Date() },
-      select: projectFields,
+export async function createProject({
+  tx,
+  userId,
+  name,
+  description,
+}: Caller & { name: string; description: string | null }) {
+  const nameKey = nameKeyFor({ name })
+  // The caller holds SQLite write access. Only this owner's name collision is a duplicate.
+  if (
+    await tx.projectMembership.findUnique({
+      where: { userId_nameKey: { userId, nameKey } },
     })
-  } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2002"
-    )
-      return null
-    throw error
-  }
+  )
+    return null
+  return tx.project.create({
+    data: {
+      name: name.trim(),
+      description,
+      membership: { create: { userId, nameKey } },
+    },
+    select: projectFields,
+  })
 }

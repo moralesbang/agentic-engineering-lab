@@ -5,7 +5,9 @@ import { nitro } from "nitro/vite"
 import { defineConfig } from "vite"
 
 export default defineConfig(({ command }) => ({
+  ssr: { external: ["argon2"] },
   server: {
+    cors: false,
     port: 3000,
     host: "127.0.0.1",
     fs: { deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "**/*.db*"] },

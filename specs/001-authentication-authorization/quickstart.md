@@ -1,10 +1,10 @@
-# Validation guide · planned implementation
+# Authentication validation guide
 
-Use after implementation. The operator commands are planned interfaces. Never point these checks at live data.
+Never point these checks at live data.
 
 ## Prepare a disposable instance
 
-Use Bun 1.4.5 and Node 24. Provision the reviewed blocklist and protected attempt-digest key through the test harness. Run from taskflow/ in a clean test environment with port 4173 free.
+Use Bun 1.4.5 and Node 24. Run from taskflow/ in a clean test environment with ports 4173 and 4198 free. Playwright provisions its own disposable authentication inputs for both Vite and the built Bun adoption tests.
 
 ```sh
 set -e
@@ -14,12 +14,13 @@ bun install --frozen-lockfile
 bun run setup
 bunx playwright install chromium
 bun run ci
-bun run start
 ```
 
 Keep Vitest files isolated per test and Playwright on its dedicated smoke.db. Isolate attempt windows between scenarios without changing production limits. Use the page context's request client for authenticated setup. Keep unrelated profiles isolated. Generate credentials in memory and disable sensitive traces and recordings. CI must pass build, lint, formatting, types, Vitest and Playwright without skips.
 
 ## Exercise the built server
+
+For interactive checks, keep the disposable TASKFLOW_DB above. Follow [local provisioning](../../taskflow/README.md#run-locally) starting at the archive download with TASKFLOW_BLOCKLIST set to a new path in the validation directory. Use `bun scripts/local-inputs.ts start` instead of the dev command. The Playwright inputs expire when its run ends.
 
 Use the printed 127.0.0.1 origin and [HTTP contract](contracts/http.md). Inspect counts with a local database client without printing secrets. Use real requests for persistence and controlled clocks and barriers in integration tests for boundaries and races.
 
@@ -32,4 +33,4 @@ Use the printed 127.0.0.1 origin and [HTTP contract](contracts/http.md). Inspect
 
 ## Rehearse adoption separately
 
-Stop the server. Set TASKFLOW_DB to the absolute path of a separate disposable backup of a pre-authentication SQLite fixture with old null keys and related issues. Run `bun run setup` to apply the in-place migration, then `bun run start`. Verify all legacy records remain hidden from first visitors. Link a test recipient and set RECIPIENT to its stable ID. Stop the server and run the [operator check and apply commands](contracts/operator.md). Exercise anonymous refusal and both conflict cases on separate fixtures. Compare counts and all retained fields before and after. On a clean fixture, apply once and rerun for zero remaining work. Restart and verify only the recipient has access. Rehearse [backup recovery](data-model.md) before any real upgrade.
+Stop the server. Set TASKFLOW_DB to the absolute path of a separate disposable backup of a pre-authentication SQLite fixture with old null keys and related issues. Run `bun run setup` to apply the in-place migration, then `bun scripts/local-inputs.ts start` with inputs for that disposable instance. Verify all legacy records remain hidden from first visitors. Link a test recipient and set RECIPIENT to its stable ID. Stop the server and run the [operator check and apply commands](contracts/operator.md). Exercise anonymous refusal and both conflict cases on separate fixtures. Compare counts and all retained fields before and after. On a clean fixture, apply once and rerun for zero remaining work. Restart and verify only the recipient has access. Rehearse [backup recovery](data-model.md) before any real upgrade.

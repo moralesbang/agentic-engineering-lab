@@ -9,11 +9,11 @@ datasource db {
 
 model Project {
   issues      Issue[]
-  id          String   @id @default(cuid())
+  id          String             @id @default(cuid())
   name        String
-  nameKey     String?  @unique
+  membership  ProjectMembership?
   description String?
-  createdAt   DateTime @default(now())
+  createdAt   DateTime           @default(now())
 }
 
 enum IssueStatus {
@@ -34,4 +34,50 @@ model Issue {
   revision    Int         @default(0)
 
   @@index([projectId, createdAt(sort: Desc), id(sort: Desc)])
+}
+
+model User {
+  id           String              @id @default(cuid())
+  createdAt    DateTime            @default(now())
+  emailKey     String?             @unique
+  passwordHash String?
+  registeredAt DateTime?
+  sessions     Session[]
+  memberships  ProjectMembership[]
+}
+
+model Session {
+  id                String    @id
+  userId            String
+  user              User      @relation(fields: [userId], references: [id])
+  credentialDigest  Bytes     @unique
+  contextId         String    @unique
+  createdAt         DateTime
+  lastActivityAt    DateTime
+  absoluteExpiresAt DateTime?
+  revokedAt         DateTime?
+  endReason         String?
+
+  @@index([userId])
+  @@index([absoluteExpiresAt])
+  @@index([lastActivityAt])
+}
+
+model Attempt {
+  id          String   @id @default(cuid())
+  budget      String
+  scopeDigest Bytes
+  occurredAt  DateTime
+
+  @@index([budget, scopeDigest, occurredAt])
+}
+
+model ProjectMembership {
+  projectId String  @id
+  project   Project @relation(fields: [projectId], references: [id])
+  userId    String
+  user      User    @relation(fields: [userId], references: [id])
+  nameKey   String
+
+  @@unique([userId, nameKey])
 }

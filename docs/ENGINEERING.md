@@ -7,11 +7,11 @@ It installs both sets of dependencies from frozen lockfiles, replaces the clone'
 Git hooks path with `.githooks`, generates Prisma Client and applies migrations.
 Check [database selection](SECURITY.md) before running setup against existing data.
 
-Run the remaining commands from `taskflow/`. Start development with
-`bun run dev` and open [the workspace](http://127.0.0.1:3000).
+Run the remaining commands from `taskflow/`. Follow [provisioning](../taskflow/README.md#run-locally) before setup on existing data. Start development with
+`bun scripts/local-inputs.ts dev` and open [the workspace](http://127.0.0.1:3000).
 Click the TanStack launcher in the bottom-right corner to open Query Devtools.
-The Queries tab shows `["projects"]` in the workspace and
-`["issues", projectId]` after opening a project's Issues page. The launcher
+The Queries tab shows `["projects", userId, contextId]` in the workspace and
+`["issues", userId, contextId, projectId]` after opening a project's Issues page. The launcher
 is available only in development. [TanStack Query Devtools guide](https://tanstack.com/query/v5/docs/framework/react/devtools)
 
 ## Plan a change with Spec Kit
@@ -111,11 +111,12 @@ dependencies and Chromium on a fresh Linux runner.
 Build before the first check on a fresh checkout. Install Chromium once with
 `bunx playwright install chromium`. Run `bun run ci` for the full sequence
 of build, check, unit tests and browser tests. [Playwright](../taskflow/playwright.config.ts)
-needs port 4173 free and runs setup against a temporary `smoke.db`. The test server bypasses
+needs ports 4173 and 4198 free. It runs setup against a temporary `smoke.db`
+and launches the built server separately for adoption checks. The test server bypasses
 Vite’s development command lock so the local workspace can stay open on port
 3000. Rows persist within a run. Playwright removes the temporary directory on exit.
 After changing server integration, verify the production build with a disposable
-database as well. Check that a POST to `/api/projects` returns 201, a duplicate
+database as well. Bootstrap with the page request client and capture its current context before authenticated writes. Check that a POST to `/api/projects` returns 201, a duplicate
 returns 409 and GET lists the saved project.
 
 The [root README](../README.md) explains the Conventional Commits hook.

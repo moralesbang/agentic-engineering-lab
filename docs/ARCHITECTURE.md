@@ -5,8 +5,11 @@ pages and HTTP handlers. SQLite stores data in a local file. See
 [ADR 0001](adr/0001-architecture.md) for the trade-offs.
 
 [ADR 0002](adr/0002-authentication.md) records the decision to use server-side
-sessions. The [proposed data model](assets/authentication-data-model.md) shows
-how project ownership will work. Authentication is pending implementation.
+sessions. The [data model](assets/authentication-data-model.md) shows sole ownership.
+
+The [auth handlers](../taskflow/src/server/auth/) serve GET session and POST bootstrap, link, sign-in and logout under `/api/auth/`. See the [wire contract](../specs/001-authentication-authorization/contracts/http.md). The workspace gate verifies cookie persistence under Web Locks. Tabs broadcast invalidations, poll passively and mask stale views on suspension, expiry or uncertainty. Health has its own cache.
+
+The server checks the credential before request policy, validates the input, compares context and scopes the operation by owner. A short SQLite write transaction rechecks the caller and commits foreground renewal with successful work. Admission events commit separately before hashing. Password work stays outside database locks. Retry contention only before application writes. Logout commits before any new anonymous bootstrap.
 
 ## Where changes belong
 
@@ -31,7 +34,7 @@ how project ownership will work. Authentication is pending implementation.
    renders the [form](../taskflow/src/features/projects/components/ProjectForm.tsx)
    on the client and reads the list with
    [useProjects](../taskflow/src/features/projects/hooks/useProjects.ts).
-   The hook caches GET results under `queryKeys.projects.list()` (`["projects"]`).
+   The hook caches GET results under `queryKeys.projects.list({ userId, contextId })`.
 2. The form passes a name and optional description to
    [useCreateProject](../taskflow/src/features/projects/hooks/useCreateProject.ts).
    The [HTTP client](../taskflow/src/features/projects/projects.api.ts)
@@ -55,7 +58,7 @@ how project ownership will work. Authentication is pending implementation.
 
 Workspace project links open `/projects/{projectId}/issues`. The issues page uses
 [feature hooks](../taskflow/src/features/issues/hooks/) to read and write the project's
-list under `queryKeys.issues.list({ projectId })` (`["issues", projectId]`).
+list under `queryKeys.issues.list({ userId, contextId, projectId })`.
 
 | Endpoint | Behavior |
 | --- | --- |
@@ -64,7 +67,7 @@ list under `queryKeys.issues.list({ projectId })` (`["issues", projectId]`).
 | PATCH /api/projects/{projectId}/issues/{issueId} | Change assignee or status at the supplied revision and return the saved row |
 
 Routes inject the [issue repository](../taskflow/src/server/issues/issues.repository.server.ts)
-into the handlers. Updates check the stored status and match both IDs and the expected revision
+into the handlers. Updates check the stored status and match membership, status, both IDs and the expected revision
 in the write. A stale revision or unavailable transition yields 409. The client refreshes the
 project list so the user can review the current issue before retrying. After a successful write,
 the hook cancels older reads, reconciles the saved row by ID, and invalidates that project's list.

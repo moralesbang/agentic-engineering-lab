@@ -23,9 +23,19 @@ a local workspace for tracking projects and issues and checking database connect
 The [browser tests](../taskflow/e2e/smoke.spec.ts) exercise this journey.
 The [domain guide](DOMAIN.md) explains how to interpret a failed check.
 
+## Access and recovery
+
+A first workspace visit creates an anonymous identity. Health checks do not. Tabs in the same profile share work. Clearing browser data or 365 days of inactivity can permanently end anonymous access. Stored records remain private. Link an account before leaving. Linking preserves every project and issue. Open tabs confirm registration once they verify the same workspace. Sign in with the exact password, including spaces. Email is unverified and password recovery is unavailable.
+
+If anonymous work is saved, sign-in offers cancellation, linking or explicit loss of access. Switching never merges or deletes projects. Logging out ends only this browser session and starts a separate empty workspace when capacity allows. Recognized registered sessions expire after 30 idle days or 90 total days. Choose sign-in or an empty workspace. When an attempt limit applies, wait for the indicated time and retry deliberately.
+
+If a workspace cannot verify its session, editing stays unavailable. Allow cookies and browser storage and select **Retry**. If a link request may have completed, try signing in before choosing an empty workspace.
+
+All projects belong to one owner or remain hidden until [offline assignment](SECURITY.md#upgrade-and-recovery). The same name is available in other workspaces. Assignee labels grant no access.
+
 ## Planned scope
 
-Filtering, project editing and deletion, authentication, and permissions remain planned.
+Filtering, project editing and deletion remain planned.
 See the [lab overview](../README.md) for the broader scope.
 
 DevFactory is a separate planned project for turning approved engineering issues

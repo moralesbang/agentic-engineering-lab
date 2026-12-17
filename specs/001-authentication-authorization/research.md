@@ -25,3 +25,9 @@ The [spec](spec.md) fixes product policy. These choices resolve library fit, sto
 **Rationale.** A single transaction can prove current access, guard a revision and renew activity. Membership stores the workspace name key beside its owner so unassigned duplicates can survive migration. Database-backed attempts survive restarts and coordinate profiles.
 
 **Alternatives.** A split store introduces cross-database failure windows. A second Project.ownerId can diverge from membership. Many-to-many membership adds prohibited collaboration. In-memory counters reset on restart and fixed windows permit bursts across boundaries.
+
+## Principle VI review · 2026-12-16
+
+The [independent Codex review](security-review.md) permits local development subject to its controls and tests. Product approval of the 365-day loss risk is recorded in [assumptions](spec.md#assumptions). This review does not authorize deployment.
+
+Reference checked at [Lucia e1ef2bc](https://github.com/lucia-auth/lucia/blob/e1ef2bc66a070f61813ed03d25c1ba8061c4d9f0/code/auth_session.ts). The file explicitly uses [Zero-Clause BSD](https://github.com/lucia-auth/lucia/blob/e1ef2bc66a070f61813ed03d25c1ba8061c4d9f0/code/LICENSE), copyright 2026 pilcrowonpaper. The separate repository license applies outside that code directory. Follow the ID and secret design, replace sliding verification with the [model deadlines](data-model.md), and handle browser rotation, revocation and request policy per the [contract](contracts/http.md). Test same-host cross-port reads and writes, including Vite middleware. Assume all services receiving cookies on this host are trusted. Use separate browser profiles for disposable instances.

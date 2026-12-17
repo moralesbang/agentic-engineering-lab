@@ -35,6 +35,8 @@ check.
 
 ## Isolate browser tests
 
+Run `bun run build` first. Adoption checks start the built Bun server on loopback port 4198 using fresh and upgraded files. The regular test server uses disposable key and index inputs. Use `bun run test scripts/assign-legacy.test.ts` for operator tests. Never run them against real data.
+
 - Use Playwright's per-test `page` and `request` fixtures. Create prerequisites through
   the API when setup is outside the journey. Exercise the action under test in the UI.
 - The [test server](../taskflow/playwright.config.ts) uses port 4173 and `smoke.db`.
@@ -45,8 +47,11 @@ check.
   inspect database snapshots and inject temporary failures. Use the page request
   client for shared cookies and a separate profile for another user. Keep credentials
   in memory and leave traces, screenshots and videos off for authentication tests.
-  See the [acceptance baseline](../specs/001-authentication-authorization/qa-results.md)
-  for the current failures and coverage gaps.
+  See the [verification results](../specs/001-authentication-authorization/qa-results.md)
+  for the historical baseline and subsequent verification.
+- For delayed session checks, install the browser clock before navigation and pause
+  after the initial project appears. Hold the real session reply across the change
+  of owner, then advance through the masking deadline before releasing it.
 - Use real requests for persistence checks. Intercept requests within a test to
   reproduce delays or errors. Remove the interception before testing real recovery.
 - Follow the [component checks](ENGINEERING.md#component-checks) for selectors.
@@ -69,8 +74,8 @@ Install Chromium with `bunx playwright install chromium` before the first browse
 if tests fail or a suite cannot finish. A partial total excludes missing results.
 Run the affected suite directly for individual failure details.
 
-For intermittent failures, save a sanitized assertion. Trace only credential-free flows. For example, run
-`bun run test:e2e --grep "stale revision" --repeat-each=5 --trace on` to investigate
+For intermittent failures, save a sanitized assertion. Keep recordings off. Run
+`bun run test:e2e --grep "stale revision" --repeat-each=5` to investigate
 conflict recovery. Compare isolated and full runs for shared data, timing assumptions
 and unhandled requests. Fix the cause, repeat the scenario and rerun the full suite.
 Keep the merge blocked while the failure is unexplained. Never skip the test, relax

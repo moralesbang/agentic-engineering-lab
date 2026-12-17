@@ -1,12 +1,13 @@
+import { WorkspaceGate } from "../features/auth/components/WorkspaceGate"
+import { Skeleton } from "../shared/components/Skeleton"
 import { Link, useParams } from "@tanstack/react-router"
-import { Header } from "../shared/components/Header"
 import { Issues } from "../features/issues/components/Issues"
 
 export function ProjectIssuesPage() {
   const { projectId } = useParams({ from: "/projects/$projectId/issues" })
   return (
-    <>
-      <Header>
+    <WorkspaceGate
+      navigation={
         <Link
           data-testid="back-to-projects"
           to="/"
@@ -14,11 +15,19 @@ export function ProjectIssuesPage() {
         >
           All projects
         </Link>
-      </Header>
-      <main className="mx-auto max-w-5xl px-5 py-12 sm:px-10">
-        <h1 className="mb-6 text-3xl font-semibold">Project issues</h1>
-        <Issues key={projectId} projectId={projectId} />
-      </main>
-    </>
+      }
+      heading={
+        <>
+          <h1 className="mb-6 text-3xl font-semibold">Project issues</h1>
+        </>
+      }
+      pending={
+        <div aria-busy="true">
+          <Skeleton className="h-48 w-full" />
+        </div>
+      }
+    >
+      <Issues key={projectId} projectId={projectId} />
+    </WorkspaceGate>
   )
 }

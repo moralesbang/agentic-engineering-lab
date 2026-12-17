@@ -1,6 +1,6 @@
 # ADR 0002 — Authenticate TaskFlow users with server-side sessions
 
-**Status** — Accepted on 2026-12-15. Implementation is pending.
+**Status** — Accepted on 2026-12-15. Implemented for local use. See the [verification matrix](../../specs/001-authentication-authorization/verification.md) for remaining review work.
 
 ## Context
 
@@ -23,7 +23,7 @@ credential in SQLite. Keep the user, expiry and revocation state on the server.
 Check the trusted origin and enforce CSRF protection on state changes,
 including sign-in, linking and logout.
 
-The [proposed data model](../assets/authentication-data-model.md) shows how
+The [data model](../assets/authentication-data-model.md) shows how
 sessions identify users and how ownership limits access to projects and issues.
 
 ### Session lifecycle
@@ -69,8 +69,7 @@ for TaskFlow. A single session record makes those rules easier to enforce.
 The cost is a lookup per protected request, writes for qualifying activity and
 dependence on database availability. Monitor SQLite write contention.
 
-An authentication framework can provide server-side sessions. Library selection
-remains open. Verify in-place linking, concurrent rotation, credential storage
+An authentication framework can provide server-side sessions. The local implementation uses the [reviewed session design](../../specs/001-authentication-authorization/security-review.md). Verify in-place linking, concurrent rotation, credential storage
 and expiry behavior against the requirements before adoption. Follow the
 [constitution](../../.specify/memory/constitution.md) for established security
 libraries and review of any custom session management. Exact timeout and

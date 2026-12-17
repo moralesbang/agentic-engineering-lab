@@ -1,13 +1,12 @@
 # TaskFlow authentication data model
 
-Proposed logical model for [ADR 0002](../adr/0002-authentication.md).
-The [current Prisma schema](../../taskflow/prisma/schema.prisma) still describes
-the application before authentication.
+[Prisma schema](../../taskflow/prisma/schema.prisma) implementing [ADR 0002](../adr/0002-authentication.md).
 
 ```mermaid
 erDiagram
     USER ||--o{ SESSION : authenticates
-    USER o|--o{ PROJECT : owns
+    USER ||--o{ PROJECT_MEMBERSHIP : owns
+    PROJECT ||--o| PROJECT_MEMBERSHIP : assigned
     PROJECT ||--o{ ISSUE : contains
 
     USER {
@@ -21,7 +20,9 @@ erDiagram
     SESSION {
         string id PK
         string userId FK
-        string credentialDigest UK
+        bytes credentialDigest UK
+        string contextId UK
+        string endReason "nullable"
         datetime createdAt
         datetime lastActivityAt
         datetime absoluteExpiresAt "nullable for anonymous sessions"
@@ -30,11 +31,22 @@ erDiagram
 
     PROJECT {
         string id PK
-        string ownerId FK "nullable for unassigned legacy projects"
         string name
-        string nameKey "unique per owner"
         string description "nullable"
         datetime createdAt
+    }
+
+    PROJECT_MEMBERSHIP {
+        string projectId PK,FK
+        string userId FK
+        string nameKey "unique per owner"
+    }
+
+    ATTEMPT {
+        string id PK
+        string budget
+        bytes scopeDigest
+        datetime occurredAt
     }
 
     ISSUE {
@@ -58,7 +70,7 @@ erDiagram
   sign-ins and revocation. The session ID is an internal record identifier.
   Only a valid cookie credential can authenticate a request.
 - Each new project has exactly one owner. Enforce uniqueness on
-  `(ownerId, nameKey)` using the [existing normalization rule](../DOMAIN.md).
+  `(userId, nameKey)` using the [existing normalization rule](../DOMAIN.md).
   Issues inherit access from their project.
 - Existing unassigned projects remain inaccessible. Only the local operator
   may assign the entire set to one registered user in a single transaction.

@@ -23,7 +23,8 @@ async function respond(operation: () => Promise<unknown>, status: number) {
     if (result === "conflict")
       return json({ error: "Review the current issue before retrying." }, 409)
     return json(result, status)
-  } catch {
+  } catch (error) {
+    if (error instanceof Response) throw error
     return json({ error: "Issue data unavailable." }, 503)
   }
 }
@@ -98,7 +99,7 @@ export function listIssuesResponse({
   list,
 }: {
   projectId: string
-  list: typeof listIssues
+  list: (args: { projectId: string }) => ReturnType<typeof listIssues>
 }) {
   return respond(() => list({ projectId }), 200)
 }
@@ -109,7 +110,10 @@ export function createIssueResponse({
 }: {
   projectId: string
   request: Request
-  create: typeof createIssue
+  create: (args: {
+    projectId: string
+    input: CreateIssue
+  }) => ReturnType<typeof createIssue>
 }) {
   return write({
     request,
@@ -127,7 +131,11 @@ export function updateIssueResponse({
   projectId: string
   issueId: string
   request: Request
-  update: typeof updateIssue
+  update: (args: {
+    projectId: string
+    issueId: string
+    input: UpdateIssue
+  }) => ReturnType<typeof updateIssue>
 }) {
   return write({
     request,

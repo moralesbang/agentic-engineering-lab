@@ -1,22 +1,36 @@
 # TaskFlow
 
-TaskFlow is a single-user, local project tracker. Create projects, manage their issues, and check database connectivity. It has no sign-in, remote services or project editing. Keep the server on loopback while authentication is absent.
+TaskFlow keeps projects and issues private to a local browser workspace. Link an email and password to return from another browser on the same instance. Email is unverified. There is no password reset.
 
 ## Run locally
 
-Use Bun 1.4 and Node.js 24 LTS for the CLI tools. From this directory, run
+Use Bun 1.4.5 and Node 24. Stop any existing instance and read [upgrade and recovery](../docs/SECURITY.md#upgrade-and-recovery) before migrating. Use one absolute TASKFLOW_DB for setup, the launcher and all operator commands. The example below creates a new installation outside the checkout on macOS. Keep the exports for future sessions.
 
 ```sh
-bun install
+umask 077
+mkdir -p "$HOME/.taskflow"
+export TASKFLOW_DB="$HOME/.taskflow/taskflow.db"
+export TASKFLOW_BLOCKLIST="$HOME/.taskflow/blocked-v1.sha256"
+touch "$TASKFLOW_DB"
+bun install --frozen-lockfile
 bun run setup
-bun run dev
 ```
 
-Open [TaskFlow](http://127.0.0.1:3000). Setup generates Prisma Client and applies pending migrations to `taskflow.db`. No credentials or environment file are needed. The optional `TASKFLOW_DB` variable selects a different local file. Use the same path for setup and the server.
+For initial provisioning, download the pinned public data archive into a private temporary directory. The builder verifies its integrity before reading any data and refuses to overwrite an existing index. Remove the temporary archive after successful conversion. The init command stores a random key in the OS secret store. Use it once per new database. Never replace a missing key without following [the recovery procedure](../specs/001-authentication-authorization/provisioning.md).
+
+```sh
+stage="$(mktemp -d)"
+curl -fsSL https://registry.npmjs.org/@zxcvbn-ts/language-common/-/language-common-4.2.0.tgz -o "$stage/source.tgz"
+bun scripts/local-inputs.ts index "$stage/source.tgz" "$TASKFLOW_BLOCKLIST"
+bun scripts/local-inputs.ts init
+bun scripts/local-inputs.ts dev
+```
+
+Open [TaskFlow](http://127.0.0.1:3000) in a dedicated browser profile. For a built server run `bun run build` and `bun scripts/local-inputs.ts start`. The direct dev and start scripts require a trusted launcher to inject the [server inputs](../specs/001-authentication-authorization/provisioning.md). Stay on loopback.
 
 ## Projects
 
-Enter a project name and an optional description on the Projects page, then select **Create project**. Names must be unique regardless of case and surrounding whitespace. Saved projects appear newest first and persist across reloads. For existing workspaces, run `bun run setup` to apply pending migrations before restarting the server.
+Enter a project name and an optional description on the Projects page, then select **Create project**. Names must be unique within your workspace regardless of case and surrounding whitespace. Saved projects appear newest first and persist across reloads. For existing workspaces, run `bun run setup` to apply pending migrations before restarting the server.
 
 Select a project name to open its issues. Create an issue, set or clear its assignee, and use the status controls to start, complete, or reopen it.
 
@@ -51,7 +65,7 @@ bunx playwright install chromium
 bun run test:e2e
 ```
 
-Build before the first `bun run check` to generate the route tree. Playwright starts its own server at 127.0.0.1 on port 4173 and uses a separate `smoke.db`. Run `bun run start` to serve the production build locally.
+Build before the first `bun run check` to generate the route tree. Playwright starts its own server at 127.0.0.1 on port 4173 and uses a temporary `smoke.db`. Adoption tests need the current build and port 4198.
 
 ## Linting and formatting
 

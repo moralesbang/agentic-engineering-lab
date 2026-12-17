@@ -1,3 +1,4 @@
+import { IdentityContext } from "../../../shared/hooks/useIdentity"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, expect, test, vi } from "vitest"
@@ -9,9 +10,10 @@ afterEach(() => vi.unstubAllGlobals())
 
 test("a late read cannot replace a saved revision or invalidate another project's list", async () => {
   const client = new QueryClient()
+  const identity = { userId: "owner", contextId: "generation" }
   const projectId = "a"
-  const key = queryKeys.issues.list({ projectId })
-  const other = queryKeys.issues.list({ projectId: "b" })
+  const key = queryKeys.issues.list({ ...identity, projectId })
+  const other = queryKeys.issues.list({ ...identity, projectId: "b" })
   const original: Issue = {
     id: "1",
     projectId,
@@ -37,7 +39,9 @@ test("a late read cannot replace a saved revision or invalidate another project'
   }
   renderToStaticMarkup(
     <QueryClientProvider client={client}>
-      <Probe />
+      <IdentityContext.Provider value={{ ...identity, isCurrent: () => true }}>
+        <Probe />
+      </IdentityContext.Provider>
     </QueryClientProvider>,
   )
   vi.stubGlobal("fetch", async () => Response.json(saved))

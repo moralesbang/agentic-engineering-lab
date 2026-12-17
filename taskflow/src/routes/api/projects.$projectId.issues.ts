@@ -1,3 +1,4 @@
+import { authorize } from "../../server/auth/authorize.server"
 import { createFileRoute } from "@tanstack/react-router"
 import {
   createIssueResponse,
@@ -10,9 +11,27 @@ import {
 export const Route = createFileRoute("/api/projects/$projectId/issues")({
   server: {
     handlers: {
-      GET: ({ params }) => listIssuesResponse({ ...params, list: listIssues }),
+      GET: ({ params, request }) =>
+        authorize({
+          request,
+          action: "listIssues",
+          run: ({ scope }) =>
+            listIssuesResponse({
+              ...params,
+              list: (args) => listIssues({ ...scope(), ...args }),
+            }),
+        }),
       POST: ({ params, request }) =>
-        createIssueResponse({ ...params, request, create: createIssue }),
+        authorize({
+          request,
+          action: "createIssue",
+          run: ({ scope, request }) =>
+            createIssueResponse({
+              ...params,
+              request,
+              create: (args) => createIssue({ ...scope(), ...args }),
+            }),
+        }),
     },
   },
 })

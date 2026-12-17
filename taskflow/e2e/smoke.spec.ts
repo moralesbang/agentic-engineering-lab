@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test"
+import { expect } from "@playwright/test"
+import { test, bootstrap, project } from "./auth.fixture"
 
 test("health endpoint checks the migrated SQLite database", async ({
   request,
@@ -174,16 +175,13 @@ test("keeps the saved project visible when the list refresh fails", async ({
 
 test("assigns, moves and reopens an issue in its own project", async ({
   page,
-  request,
 }) => {
   const names = [
     "Workflow " + crypto.randomUUID(),
     "Empty " + crypto.randomUUID(),
   ]
-  for (const name of names)
-    expect(
-      (await request.post("/api/projects", { data: { name } })).status(),
-    ).toBe(201)
+  const user = await bootstrap(page.request)
+  for (const name of names) await project(user, name)
   await page.goto("/")
   await page.getByRole("link", { name: names[0], exact: true }).click()
   const form = page.getByRole("form")
@@ -326,4 +324,35 @@ test("retains issue drafts and refreshes a stale revision before retry", async (
   await expect(row.getByRole("textbox")).toHaveValue("Draft")
   await row.getByTestId("save-assignment").click()
   await expect(row.getByTestId("saved-assignee")).toHaveText("Draft")
+})
+
+import { chromium } from "@playwright/test"
+import { mkdtempSync, rmSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { origin, session } from "./auth.fixture"
+
+test("AC-04 profile survives a browser restart", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "taskflow-profile-"))
+  const start = () => chromium.launchPersistentContext(dir, { baseURL: origin })
+  try {
+    const first = await start()
+    let userId: string
+    try {
+      const page = await first.newPage()
+      await page.goto("/")
+      await expect(page.locator("#project-name")).toBeEnabled()
+      userId = (await session(page.request)).userId
+    } finally {
+      await first.close()
+    }
+    const second = await start()
+    try {
+      expect((await session(second.request)).userId).toBe(userId)
+    } finally {
+      await second.close()
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })

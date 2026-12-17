@@ -159,3 +159,44 @@ export function legacy(db: DatabaseSync) {
   )
   return { id, child }
 }
+
+// Seed only in the isolated browser database, before account routes exist.
+export async function seeded({
+  db,
+  api,
+  registered = false,
+}: {
+  db: DatabaseSync
+  api: APIRequestContext
+  registered?: boolean
+}) {
+  const { issueSession } =
+    await import("../src/server/auth/session.repository.server")
+  const { seedAccount } = await import("../src/server/db/fixtures.test-utils")
+  const { parseSetCookie } = await import("cookie")
+  const userId = seedAccount({
+    db,
+    registration: registered
+      ? { emailKey: credentials().email, passwordHash: "unusable" }
+      : undefined,
+  })
+  const { row, cookie } = issueSession({ origin, userId, registered })
+  db.prepare(
+    "INSERT INTO Session(id,userId,contextId,credentialDigest,createdAt,lastActivityAt,absoluteExpiresAt) VALUES (?,?,?,?,?,?,?)",
+  ).run(
+    row.id,
+    userId,
+    row.contextId,
+    row.credentialDigest,
+    row.createdAt.toISOString().replace("Z", "+00:00"),
+    row.lastActivityAt.toISOString().replace("Z", "+00:00"),
+    row.absoluteExpiresAt?.toISOString().replace("Z", "+00:00") ?? null,
+  )
+  const { name, value } = parseSetCookie(cookie)
+  return {
+    api,
+    userId,
+    contextId: row.contextId,
+    headers: { Cookie: name + "=" + value },
+  }
+}

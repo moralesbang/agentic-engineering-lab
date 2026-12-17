@@ -1,3 +1,4 @@
+import { privateRequest } from "../../shared/utils/private-request.utils"
 import type {
   Issue,
   CreateIssue,
@@ -14,8 +15,13 @@ function listUrl(projectId: string) {
   return `/api/projects/${encodeURIComponent(projectId)}/issues`
 }
 
-async function request<T>(url: string, options: RequestInit): Promise<T> {
-  const response = await fetch(url, options)
+async function request<T>(
+  url: string,
+  options: RequestInit,
+  contextId: string,
+  activity = true,
+): Promise<T> {
+  const response = await privateRequest({ url, options, contextId, activity })
   if (!response.ok) throw new IssueRequestError(response.status)
   return response.json() as Promise<T>
 }
@@ -23,11 +29,15 @@ async function request<T>(url: string, options: RequestInit): Promise<T> {
 export function fetchIssues({
   projectId,
   signal,
+  contextId,
+  activity,
 }: {
   projectId: string
   signal: AbortSignal
+  contextId: string
+  activity: boolean
 }) {
-  return request<Issue[]>(listUrl(projectId), { signal })
+  return request<Issue[]>(listUrl(projectId), { signal }, contextId, activity)
 }
 
 export type IssueWrite =
@@ -38,7 +48,8 @@ export function saveIssue({
   projectId,
   input,
   issueId,
-}: IssueWrite & { projectId: string }) {
+  contextId,
+}: IssueWrite & { projectId: string; contextId: string }) {
   const url = listUrl(projectId)
   return request<Issue>(
     issueId ? url + "/" + encodeURIComponent(issueId) : url,
@@ -47,5 +58,6 @@ export function saveIssue({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(input),
     },
+    contextId,
   )
 }

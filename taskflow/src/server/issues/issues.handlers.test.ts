@@ -30,6 +30,7 @@ test.each([
   "null",
   "[]",
   "{}",
+  `{"title":"a","userId":"foreign"}`,
   '{"title":" "}',
   '{"title":2}',
   '{"title":"a","status":"todo"}',

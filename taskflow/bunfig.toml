@@ -1,0 +1,3 @@
+[run]
+# Keep operator arguments out of Bun script output.
+silent = true

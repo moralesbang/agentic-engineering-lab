@@ -23,6 +23,7 @@ test.each([
   "{",
   "null",
   "{}",
+  `{"name":"Lab","ownerId":"other"}`,
   '{"name":"  "}',
   '{"name":2}',
   '{"name":"Lab","description":[]}',

@@ -2,8 +2,7 @@
 
 ## Workspace and projects
 
-The **workspace** is the local Projects view. There is no persisted workspace
-or user identity. Each project owns its issues in the
+A **workspace** is the set of project memberships for one User. Linking sets emailKey, passwordHash and registeredAt together without changing the user ID. Each project has at most one ProjectMembership. Each project owns its issues in the
 [Prisma schema](../taskflow/prisma/schema.prisma).
 
 | Field | Meaning |
@@ -11,15 +10,18 @@ or user identity. Each project owns its issues in the
 | `id` | String primary key with a generated CUID default |
 | `name` | Required, trimmed, nonblank display name with original casing |
 | `description` | Optional text, trimmed and stored as null when blank |
-| `nameKey` | Internal unique key for new projects, derived by trimming, NFC normalization and lowercasing |
+| `nameKey` | Internal key on membership, unique per user, derived by trimming, NFC normalization and lowercasing |
 | `createdAt` | Required timestamp defaulting to creation time |
 
 The [project contract](../taskflow/src/contracts/projects.contract.ts) exposes
 `createdAt` as an ISO string and omits `nameKey`.
 
-Migration 0002 preserves older rows, including any pre-existing duplicates.
-Those rows have a null key. Creation compares their names using the same rule
-before inserting. A unique index handles concurrent inserts of new names.
+The login identifier is an unverified email address of up to 254 characters.
+Trim and lowercase it for comparison. Dots and plus tags remain significant.
+Passwords preserve spaces and must contain 15–128 Unicode code points.
+The offline blocklist applies when linking. An update leaves existing sign-ins usable.
+
+Migration 0004 drops Project.nameKey. Unassigned legacy rows remain hidden. Offline assignment recomputes every key and rejects all assignments if any names collide. A composite unique index protects concurrent inserts.
 
 An empty project table is healthy. A successful check proves the table can be
 read. It says nothing about write access or whether any projects exist.

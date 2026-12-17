@@ -1,2 +1,9 @@
 /node_modules/
 .DS_Store
+*.log
+*.tmp
+*.swp
+Thumbs.db
+.idea/
+.vscode/
+build/

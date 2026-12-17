@@ -9,3 +9,14 @@ test("renders the local workspace and links to health before the first check", (
   expect(html).not.toContain('data-testid="empty-projects"')
   expect(html).toContain('href="/health"')
 })
+import { queryKeys } from "../queryKeys"
+test("workspace keys separate owners and generations", () => {
+  const key = queryKeys.projects.list({ userId: "a", contextId: "one" })
+  expect(key).not.toEqual(
+    queryKeys.projects.list({ userId: "b", contextId: "one" }),
+  )
+  expect(key).not.toEqual(
+    queryKeys.projects.list({ userId: "a", contextId: "two" }),
+  )
+  expect(queryKeys.health.history()).toEqual(["health"])
+})

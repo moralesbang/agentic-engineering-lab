@@ -31,3 +31,34 @@ body {
     @apply mt-3 text-sm text-red-700;
   }
 }
+
+@layer components {
+  .account-action {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold text-indigo-700 hover:bg-indigo-50;
+  }
+  .account-dialog {
+    @apply m-auto max-h-[90dvh] w-[min(420px,calc(100%-32px))] rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-xl backdrop:bg-slate-950/40;
+  }
+  .account-form {
+    @apply grid gap-2 text-sm;
+  }
+  .account-form label {
+    @apply mt-1 font-medium;
+  }
+  .account-form input {
+    @apply min-w-0 rounded-lg border border-slate-400 px-3 py-2.5;
+  }
+  .account-form p {
+    @apply mb-2 leading-5 text-slate-700;
+  }
+  .account-form span,
+  .account-form [role="alert"] {
+    @apply text-red-800;
+  }
+  .account-form button[type="submit"] {
+    @apply my-2 min-h-11 cursor-pointer rounded-lg bg-indigo-700 px-4 font-semibold text-white hover:bg-indigo-800 disabled:opacity-50;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-indigo-700;
+  }
+}

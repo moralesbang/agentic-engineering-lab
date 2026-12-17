@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "assign:legacy": "bun scripts/assign-legacy.ts",
     "setup": "prisma generate && prisma migrate deploy",
     "dev": "vite dev",
     "build": "prisma generate && vite build",
@@ -26,6 +27,8 @@
     "@tanstack/react-query-devtools": "^5",
     "@tanstack/react-router": "^1.0.0",
     "@tanstack/react-start": "^1.0.0",
+    "argon2": "0.45.3",
+    "cookie": "2.0.2",
     "lucide-react": "^1.0.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"

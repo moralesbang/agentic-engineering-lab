@@ -14,7 +14,8 @@ export async function listProjectsResponse(
 ) {
   try {
     return json(await list(), 200)
-  } catch {
+  } catch (error) {
+    if (error instanceof Response) throw error
     return json({ error: "Could not load projects." }, 503)
   }
 }
@@ -36,6 +37,7 @@ export async function createProjectResponse(
   if (
     !body ||
     typeof body !== "object" ||
+    Object.keys(body).some((key) => key !== "name" && key !== "description") ||
     !("name" in body) ||
     typeof body.name !== "string" ||
     !body.name.trim()
@@ -51,7 +53,8 @@ export async function createProjectResponse(
     if (!project)
       return json({ error: "A project with this name already exists." }, 409)
     return json(project, 201)
-  } catch {
+  } catch (error) {
+    if (error instanceof Response) throw error
     return json({ error: "Could not create project." }, 503)
   }
 }
